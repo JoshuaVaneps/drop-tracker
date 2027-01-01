@@ -7,11 +7,11 @@ A snapshot, rewritten at each handoff. History is in git.
 | Item                                | State                                                                                 |
 | ----------------------------------- | ------------------------------------------------------------------------------------- |
 | P1                                  | Built and merged. Open until Joshua writes "In my own words" and takes the assessment |
-| P2-01 schema and migrations         | Built, on `feat/P2-01-schema`                                                         |
-| P2-02 roles and row-level security  | Built, on `feat/P2-02-row-security`, which sits on top of P2-01                       |
-| P2-03 test sign-in and token checks | Built, on `feat/P2-03-token-checks`, which sits on top of P2-02                       |
+| P2-01 schema and migrations         | Merged                                                                                |
+| P2-02 roles and row-level security  | Pull request 4                                                                        |
+| P2-03 test sign-in and token checks | Pull request 5. Merge after 4                                                         |
 
-**Next:** merge P2-01, P2-02 and P2-03 in that order, then P3-01. The brief is `work/P3-01/brief.md`.
+**Next:** merge pull requests 4 and 5 in that order, then P3-01. The brief is `work/P3-01/brief.md`.
 
 **Waiting for Joshua**
 
