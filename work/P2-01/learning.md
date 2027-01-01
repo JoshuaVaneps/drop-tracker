@@ -28,10 +28,14 @@ is made again each run.
 
 ## 4. What are the trade-offs?
 
-- Checks live in the migration only. Someone reading `schema.prisma` does not see them, so tests name each one.
+- Checks live in the migration only. Someone reading `schema.prisma` does not see them, so a test lists each one.
 - Prisma's drift check does not look at checks or partial indexes. `schema.int.test.ts` does.
 - Ids in random order spread inserts across an index. That costs speed at a size this project will not reach.
 - `monitor_seen.subject_id` can point at three tables, so it has no foreign key. The worker has to keep it right.
+- An event's product, color and variant are separate keys. The database does not check that the variant belongs to the
+  product, so the worker has to.
+- `next_attempt_at` and `next_due_at` may be empty, and `<= now()` never matches an empty value. The worker must set them,
+  or treat empty as due.
 
 ## 5. How would I troubleshoot it?
 
