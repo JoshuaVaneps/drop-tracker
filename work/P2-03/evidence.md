@@ -10,7 +10,12 @@ Commits and CI runs are added when the pull request has run.
 | The actor in the database is the token's subject, never a value from the request | `apps/api/src/me.int.test.ts`                                                                              |        |        |
 | The app will not start in production mode with the test issuer configured        | `packages/config/src/index.test.ts`, "S03 the test issuer"                                                 |        |        |
 
-Nine protections were also broken on purpose, one at a time. The tests noticed every one.
+These were also broken on purpose, one at a time, and the tests noticed each: the client check, the token kind, an empty
+subject, a missing expiry, 503 for missing keys, the role check, `no-store`, the production refusal, and Cognito lookalikes.
+
+Two independent reviews then found that forged tokens could fill the API's memory, that a good token could be called bad
+just after a key change, and that the test issuer's refusal relied on one exact word. Each got a test that failed before its
+fix.
 
 ## What this does not show
 

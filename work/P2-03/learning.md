@@ -25,7 +25,10 @@ tests check real signatures.
   made for another app, or an ID token, would work here.
 - **Public keys are fetched once and kept.** Otherwise every request would wait for Cognito.
 - **The refusal does not say why.** "Unauthenticated" helps an honest caller enough. "Wrong issuer" helps an attacker.
-- **Two locks on the test issuer.** It needs a setting to be trusted at all, and production refuses it even then.
+- **Three locks on the test issuer.** It needs a setting to be trusted at all. Even then the API must listen only to this
+  machine, and production refuses it.
+- **The issuer's name is checked before the library sees the token.** The library keeps a note of every issuer name it meets,
+  even in a forged token, and never clears it. An independent review sent 20,000 forged tokens and memory grew by 200 MB.
 - **A route that forgets the check breaks.** `callerOf()` throws if nobody verified the caller, so the mistake is an error
   page and not an open door.
 
@@ -54,6 +57,9 @@ node -e "console.log(Buffer.from(process.argv[1].split('.')[1], 'base64url').toS
 
 Compare `iss`, `client_id`, `token_use` and `exp` with `AUTH_ISSUER`, `AUTH_CLIENT_IDS` and the time now. Never paste a real
 token into a website or a chat: until it expires, whoever has it is you.
+
+A stranger can cause a 503 too: a token with an unknown key id makes the library wait 10 seconds before it asks for keys
+again. People whose key is already known notice nothing. Nothing logs the reason yet; that comes with the API's logs in P5.
 
 For a 403, look at `cognito:groups`. For a 503, the API cannot reach the issuer, or its keys make no sense.
 

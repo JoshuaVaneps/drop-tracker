@@ -50,7 +50,7 @@ describe('BE-01 a token that is not good enough gives 401', () => {
     ['from another issuer', () => issuer.sign({ iss: 'https://issuer.example/other-pool' })],
     ['for another app', () => issuer.sign({ client_id: 'another-app' })],
     ['for no app', () => issuer.sign({ client_id: undefined })],
-    ['an ID token', () => issuer.sign({ token_use: 'id', aud: issuer.clientId })],
+    ['an ID token', () => issuer.sign({ token_use: 'id', aud: issuer.clientId, client_id: undefined })],
     ['an ID token that also names the client', () => issuer.sign({ token_use: 'id' })],
     ['without a kind', () => issuer.sign({ token_use: undefined })],
     ['without a subject', () => issuer.sign({ sub: undefined })],
@@ -107,7 +107,7 @@ describe('BE-01 a good token', () => {
       const roles = ['USER', 'OPERATOR'].filter((r) => groups.includes(r))
       expect([res.status, res.body]).toEqual([200, { id: ID, timezone: 'America/New_York', roles }])
       expect(res.headers['cache-control']).toBe('no-store')
-      expect(actors.at(-1)).toEqual({ issuer: issuer.issuer, subject: 'ada' })
+      expect(actors.at(-1)).toEqual({ issuer: issuer.issuer, subject: 'ada', roles })
     },
   )
 
@@ -131,6 +131,27 @@ describe('BE-01 a good token', () => {
     },
   )
 
+  test('works after the issuer changes its key', async () => {
+    const other = await createTestIssuer()
+    const app = request(appFor(other))
+    const status = async () =>
+      (await app.get('/api/v1/me').set('authorization', `Bearer ${await other.sign()}`)).status
+    expect(await status()).toBe(200)
+    await other.rotate('test-key-2')
+    expect(await status()).toBe(200)
+  })
+
+  test('is not called bad while the library waits to fetch keys again', async () => {
+    const other = await createTestIssuer()
+    const app = request(appFor(other))
+    const status = async (token: string) =>
+      (await app.get('/api/v1/me').set('authorization', `Bearer ${token}`)).status
+    // A stranger's made-up key id starts the wait. Then the real key changes.
+    expect(await status(await other.sign({}, { kid: 'made-up' }))).toBe(401)
+    await other.rotate('test-key-2')
+    expect(await status(await other.sign())).toBe(503)
+  })
+
   test("needs the issuer's keys only once, from the issuer's own address", async () => {
     const other = await createTestIssuer()
     const app = request(appFor(other))
@@ -140,4 +161,14 @@ describe('BE-01 a good token', () => {
     }
     expect(other.keys.requests).toEqual([`${other.issuer}/.well-known/jwks.json`])
   })
+})
+
+test('BE-01 a token that names another issuer never reaches the library, which would remember each name for ever', async () => {
+  const other = await createTestIssuer()
+  const app = request(appFor(other))
+  for (const iss of ['https://evil.example/1', `${other.issuer}/`, undefined, [other.issuer]]) {
+    const token = await other.sign({ iss })
+    expect((await app.get('/api/v1/me').set('authorization', `Bearer ${token}`)).status).toBe(401)
+  }
+  expect(other.keys.requests).toEqual([])
 })

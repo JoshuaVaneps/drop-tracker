@@ -1,16 +1,21 @@
 import { JwtVerifier } from 'aws-jwt-verify'
-import { JwksValidationError, JwkValidationError, JwtBaseError } from 'aws-jwt-verify/error'
+import {
+  JwksValidationError,
+  JwkValidationError,
+  JwtBaseError,
+  WaitPeriodNotYetEndedJwkError,
+} from 'aws-jwt-verify/error'
 import { SimpleFetcher } from 'aws-jwt-verify/https'
 import type { Fetcher } from 'aws-jwt-verify/https'
 import { SimpleJwksCache } from 'aws-jwt-verify/jwk'
+import { decomposeUnverifiedJwt } from 'aws-jwt-verify/jwt'
 import { z } from 'zod'
 import type { Actor } from '@drop-tracker/db'
 import { roleSchema } from '@drop-tracker/domain'
 import type { Role } from '@drop-tracker/domain'
 
 /** Who is calling, as proved by their token. */
-export interface Caller {
-  readonly actor: Actor
+export interface Caller extends Actor {
   readonly roles: readonly Role[]
 }
 
@@ -62,10 +67,17 @@ export function createTokenVerifier(
   return async (token) => {
     let payload: unknown
     try {
+      // The library remembers a key for every issuer name it is shown, true or not, and never forgets one. Without this,
+      // strangers with made-up names could fill the memory.
+      if (decomposeUnverifiedJwt(token).payload.iss !== issuer) throw new InvalidTokenError('wrong issuer')
       payload = await verifier.verify(token)
     } catch (error) {
       if (error instanceof JwksValidationError || error instanceof JwkValidationError) {
         throw new KeysUnavailableError('keys unusable', { cause: error })
+      }
+      // An unknown key id makes the library wait 10 s before it asks for keys again. The key may be new and good.
+      if (error instanceof WaitPeriodNotYetEndedJwkError) {
+        throw new KeysUnavailableError('waiting to fetch keys', { cause: error })
       }
       if (error instanceof JwtBaseError) throw new InvalidTokenError('invalid token', { cause: error })
       throw error
@@ -73,7 +85,8 @@ export function createTokenVerifier(
     const claims = schema.safeParse(payload)
     if (!claims.success) throw new InvalidTokenError('invalid claims')
     return {
-      actor: { issuer, subject: claims.data.sub },
+      issuer,
+      subject: claims.data.sub,
       roles: roleSchema.options.filter((role) => claims.data['cognito:groups'].includes(role)),
     }
   }

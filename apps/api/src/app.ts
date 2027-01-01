@@ -40,9 +40,9 @@ export function createApp({ database, verifyToken, ownProfile }: Dependencies): 
   })
 
   app.get('/api/v1/me', requireRole(verifyToken, 'USER', 'OPERATOR'), async (_req, res) => {
-    const { actor, roles } = callerOf(res)
-    const { id, timezone } = await ownProfile(actor)
-    const body: Me = { id, timezone, roles: [...roles] }
+    const caller = callerOf(res)
+    const { id, timezone } = await ownProfile(caller)
+    const body: Me = { id, timezone, roles: [...caller.roles] }
     res.json(body)
   })
 

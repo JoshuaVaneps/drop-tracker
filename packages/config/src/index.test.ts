@@ -45,6 +45,13 @@ describe('S03 the test issuer', () => {
     expect(() => loadApiConfig({ ...good, NODE_ENV: 'production' })).not.toThrow()
   })
 
+  test('is refused when other machines can reach the API, whatever NODE_ENV says', () => {
+    for (const HOST of ['0.0.0.0', '::', '10.0.0.5', 'api.internal']) {
+      expect(() => loadApiConfig({ ...allowed, HOST })).toThrow(/AUTH_ISSUER/)
+      expect(() => loadApiConfig({ ...good, HOST })).not.toThrow()
+    }
+  })
+
   test.each([
     'http://cognito-idp.us-east-1.amazonaws.com/us-east-1_Example',
     'https://cognito-idp.us-east-1.amazonaws.com.evil.example/us-east-1_Example',

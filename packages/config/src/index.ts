@@ -15,8 +15,8 @@ const postgres = urlOf(/^postgres(ql)?$/)
 const COGNITO = /^https:\/\/cognito-idp\.[a-z0-9-]+\.amazonaws\.com\/[\w-]+$/
 
 /**
- * Trusting a test issuer in the cloud would let anyone who has its key be anyone. So it takes a second setting, which is
- * refused in production, and forgetting NODE_ENV does not open the door.
+ * Trusting a test issuer in the cloud would let anyone who has its key be anyone. So it takes a second setting, and works
+ * only while the API listens to this machine alone, which no cloud service does. NODE_ENV is a third check, not the only one.
  */
 const apiSchema = z
   .object({
@@ -31,9 +31,14 @@ const apiSchema = z
     AUTH_ALLOW_TEST_ISSUER: z.stringbool().default(false),
     NODE_ENV: z.string().optional(),
   })
-  .refine((c) => COGNITO.test(c.AUTH_ISSUER) || (c.AUTH_ALLOW_TEST_ISSUER && c.NODE_ENV !== 'production'), {
-    path: ['AUTH_ISSUER'],
-  })
+  .refine(
+    (c) =>
+      COGNITO.test(c.AUTH_ISSUER) ||
+      (c.AUTH_ALLOW_TEST_ISSUER && c.HOST === '127.0.0.1' && c.NODE_ENV !== 'production'),
+    {
+      path: ['AUTH_ISSUER'],
+    },
+  )
 const workerSchema = z.object({
   WORKER_PORT: port,
   HOST: host,
