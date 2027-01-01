@@ -53,10 +53,13 @@ describe('BE-01 migrations', () => {
       events_subject_check:
         `CHECK ( CASE type WHEN 'NEW_COLORWAY'::"EventType" THEN (colorway_id IS NOT NULL) ` +
         `WHEN 'RESTOCK'::"EventType" THEN (variant_id IS NOT NULL) ELSE true END)`,
+      events_variant_colorway_check: 'CHECK (((variant_id IS NULL) OR (colorway_id IS NOT NULL)))',
+      monitors_due_check: 'CHECK (((NOT enabled) OR (next_due_at IS NOT NULL)))',
       monitors_interval_check: 'CHECK ((interval_seconds >= 60))',
       monitors_lease_check: lease,
       notification_attempts_number_check: 'CHECK ((attempt_no >= 1))',
       notification_deliveries_attempts_check: 'CHECK ((attempt_count >= 0))',
+      notification_deliveries_due_check: `CHECK (((state <> 'PENDING'::"DeliveryState") OR (next_attempt_at IS NOT NULL)))`,
       notification_deliveries_lease_check: lease,
       sources_interval_check: 'CHECK ((min_interval_seconds >= 60))',
       test_delivery_requests_lease_check: lease,
@@ -117,6 +120,7 @@ describe('BE-01 the database refuses a duplicate', () => {
       monitorId: sample.monitorId,
       retailerId: sample.retailerId,
       productId: sample.productId,
+      colorwayId: sample.colorwayId,
       variantId: sample.variantId,
       type: 'RESTOCK' as const,
       occurredAt: new Date(),
@@ -172,6 +176,7 @@ describe('BE-01 the database refuses a duplicate', () => {
       () => prisma.retailer.create({ data: shop }),
       () => prisma.profile.create({ data: person }),
       () => prisma.notificationChannel.create({ data: channel }),
+      () => prisma.notificationChannel.create({ data: { ...channel, recipient: 'Ada@Example.com' } }),
     ]) {
       await expect(attempt()).rejects.toMatchObject({ code: UNIQUE })
     }
@@ -188,6 +193,19 @@ describe('BE-01 the database refuses bad values', () => {
     ['a currency that is not a code', () => variant({ currency: 'us$' })],
     ['a scan interval under a minute', () => monitor({ intervalSeconds: 59 })],
     ['half a lease', () => monitor({ leaseToken: randomUUID() })],
+    ['an enabled monitor that is never due', () => monitor({ enabled: true, nextDueAt: null })],
+    [
+      'a pending delivery that is never due',
+      () =>
+        prisma.notificationDelivery.update({
+          where: { id: sample.ada.deliveryId },
+          data: { nextAttemptAt: null },
+        }),
+    ],
+    [
+      'an event that names a variant but not its color',
+      () => prisma.event.update({ where: { id: sample.eventId }, data: { variantId: sample.variantId } }),
+    ],
     [
       'a rule that watches for nothing',
       () => prisma.watchRule.update({ where: { id: sample.ada.ruleId }, data: { eventTypes: [] } }),
@@ -202,6 +220,30 @@ describe('BE-01 the database refuses bad values', () => {
     ],
   ])('%s', async (_, attempt) => {
     await expect(attempt()).rejects.toThrow(/check constraint|_check/i)
+  })
+})
+
+describe('BE-01 rows that belong together', () => {
+  test('an event cannot mix shops, products, colors and variants', async () => {
+    const other = await insertSample(prisma, randomUUID())
+    const change = (data: object) => prisma.event.update({ where: { id: sample.eventId }, data })
+    const { colorwayId, variantId } = sample
+    for (const mixed of [
+      { retailerId: other.retailerId },
+      { productId: other.productId },
+      { colorwayId: other.colorwayId },
+      { colorwayId, variantId: other.variantId },
+    ]) {
+      await expect(change(mixed)).rejects.toMatchObject({ code: FOREIGN_KEY })
+    }
+    await expect(change({ colorwayId, variantId })).resolves.toBeDefined()
+  })
+
+  test('a new delivery is due at once', async () => {
+    const delivery = await prisma.notificationDelivery.findUniqueOrThrow({
+      where: { id: sample.ada.deliveryId },
+    })
+    expect(delivery.nextAttemptAt).toEqual(delivery.createdAt)
   })
 })
 
@@ -241,11 +283,17 @@ describe('BE-01 column types', () => {
 
   test('deleting a person removes what is theirs and nothing else', async () => {
     const other = await insertSample(prisma, randomUUID())
+    const scan = await prisma.manualScanRequest.create({
+      data: { operatorId: other.ada.id, monitorId: other.monitorId },
+    })
     await prisma.profile.delete({ where: { id: other.ada.id } })
     const left = { where: { userId: other.ada.id } }
     expect(await prisma.watchRule.count(left)).toBe(0)
     expect(await prisma.notificationDelivery.count(left)).toBe(0)
     expect(await prisma.watchRule.count({ where: { userId: other.ben.id } })).toBe(1)
     expect(await prisma.event.count({ where: { id: other.eventId } })).toBe(1)
+    // What an operator did stays on record, without saying who it was.
+    const kept = await prisma.manualScanRequest.findUniqueOrThrow({ where: { id: scan.id } })
+    expect(kept.operatorId).toBeNull()
   })
 })
