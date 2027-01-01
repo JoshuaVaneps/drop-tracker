@@ -6,6 +6,8 @@ import type { Prisma } from './generated/client.js'
 export interface Actor {
   readonly issuer: string
   readonly subject: string
+  /** From the same token. The database checks them again where a role matters. */
+  readonly roles: readonly string[]
 }
 
 /** A transaction that can only see and change one person's rows. Repository functions take one. */
@@ -23,12 +25,13 @@ export function withActor<T>(
   actor: Actor,
   work: (tx: ActorTransaction) => Promise<T>,
 ): Promise<T> {
-  const { issuer, subject } = actor
+  const { issuer, subject, roles } = actor
   if (!issuer || !subject) return Promise.reject(new Error('An actor needs an issuer and a subject.'))
 
   return database[client].$transaction(async (tx) => {
     // `true` limits each setting to this transaction. Without it, the next request on this connection inherits it.
-    await tx.$queryRaw`select set_config('app.issuer', ${issuer}, true), set_config('app.subject', ${subject}, true)`
+    await tx.$queryRaw`select set_config('app.issuer', ${issuer}, true), set_config('app.subject', ${subject}, true),
+      set_config('app.roles', ${roles.join(',')}, true)`
     const identity = { issuer_cognitoSub: { issuer, cognitoSub: subject } }
     let profile = await tx.profile.findUnique({ where: identity, select: { id: true } })
     if (!profile) {
