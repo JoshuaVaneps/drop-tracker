@@ -37,6 +37,12 @@ const BOUNDARIES = [
   ['ARCH-2', 'packages/ui/a.ts', "import fs from 'node:fs'", "import { x } from 'react'"],
   ['ARCH-3', 'apps/worker/src/a.ts', 'await fetch(url)', 'await adapter.fetchAndParse(context)'],
   ['ARCH-3', 'apps/worker/src/b.ts', "import { load } from 'cheerio'", "import { Queue } from 'bullmq'"],
+  [
+    'ARCH-3',
+    'apps/worker/src/c.ts',
+    "import { gmail } from '@googleapis/gmail'",
+    "import { Queue } from 'bullmq'",
+  ],
   ['ARCH-4', 'packages/domain/src/a.ts', 'const t = Date.now()', 'const t = now'],
   ['ARCH-4', 'packages/domain/src/b.ts', "const r = await fetch('/x')", 'const r = prefetched'],
   ['ARCH-4', 'packages/domain/src/c.ts', 'const x: any = 1', 'const x: unknown = 1'],
