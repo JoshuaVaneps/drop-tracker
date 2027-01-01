@@ -2,7 +2,7 @@
 
 A snapshot, rewritten at each handoff. History is in git.
 
-**Now:** P3-01 is built on `feat/P3-01-typed-results`. The scope is Fabletics and Aniqi, by email first (`docs/plan/CHANGES.md`, 20 to 28).
+**Now:** P3-01 is merged, and P3-04 is next. The scope is Fabletics and Aniqi, by email first (`docs/plan/CHANGES.md`, 20 to 29).
 
 | Item                                         | State                                                                                                                                     |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -15,9 +15,10 @@ A snapshot, rewritten at each handoff. History is in git.
 
 | Decision                                                                                                                            | Needed before                                | Meanwhile                       |
 | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------- |
-| Five to ten real emails from each retailer, saved as `.eml` in `private/mail/`. Older ones from another inbox are fine              | The two retailer readers in P3-04            | The rest of P3-04               |
+| One email from each retailer out of the dedicated Gmail inbox, saved as `.eml` in `private/mail/`. The ten older samples are there  | The sender check against real mail in P3-04  | The rest of P3-04               |
 | A Google Cloud project in Personal mode, made from the inbox's own account (ADR 0009)                                               | P4-06                                        | The fake inbox                  |
 | Permission to read a retailer's website (`docs/sources/`)                                                                           | Live website monitoring; blocks nothing else | Build against the fake retailer |
+| A Figma file in Joshua's own account, and two or three apps whose look Joshua likes                                                 | P6-01, the design of the screens             | Everything up to P5             |
 | Assessor: Node and AWS tracks, React Router 8, S3 state locking, our reading of "zero high" Checkov findings, approval before apply | P6 for React Router, P11 for the rest        |                                 |
 | Capstone program: may the work be public, and must AI help be disclosed?                                                            | Submitting the first capstone                |                                 |
 | AWS account, MFA and budget (`docs/infra-approval.md`)                                                                              | P11                                          | Everything runs locally         |
