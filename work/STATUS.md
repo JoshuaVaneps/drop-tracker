@@ -23,5 +23,6 @@ P2 can start before the P1 assessment is taken, but P1 stays open until it is.
 
 **Known gaps**
 
+- Control from a phone has not been tried yet. Steps: `docs/phone.md`.
 - The Codex hooks are tested with sample input, not in a real Codex session. Codex is not installed on this machine.
 - Two moderate minimatch advisories are accepted until 2027-01-31 (`docs/dependencies.md`).

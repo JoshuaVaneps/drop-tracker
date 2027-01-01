@@ -5,7 +5,9 @@ Claude Code keeps running on the PC, with its files, Docker and checks. The Clau
 ## Set up once
 
 1. On the PC, sign in to Claude Code with the claude.ai account the phone uses. An API key does not work for this.
-2. In Windows, open **Settings > System > Power** and stop the PC sleeping while it is plugged in.
+2. Run `claude` once in this folder and accept the question about trusting it. Until then, the permissions this repo
+   allows in advance are ignored. Type `/exit` to leave.
+3. In Windows, open **Settings > System > Power** and stop the PC sleeping while it is plugged in.
 
 ## Use it
 
