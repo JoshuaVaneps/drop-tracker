@@ -1,6 +1,6 @@
 # Drop Tracker: changes to the original plan
 
-What differs from Engineering Plan v2.0 (31 December 2026), and why. Changes 20 to 28 are the new scope of 1 January 2027. Where the two disagree, this document wins.
+What differs from Engineering Plan v2.0 (31 December 2026), and why. Changes 20 to 30 are the new scope of 1 January 2027. Where the two disagree, this document wins.
 Everything not listed stands: the product rules, data model, all 12 capstones and the final slide deck.
 
 ## Corrections: the plan would fail as written
@@ -157,6 +157,17 @@ SCN-33 to SCN-48 say what correct means for email. Hours are not estimated again
 called `items`, and the same type carries announcements from an email or products from a page. A price must come with its currency.
 An announcement's key is `announcement/<our-id>/<revision>`. *Why:* one shape means one way to check, store and report a reading.
 A key made from the name would take next year's "Summer Sale" for this year's.
+
+**29. The screens are designed before they are built (section 10).** The plan goes from a text sketch to code. *Change:* P6 starts
+with P6-01: every screen is designed in Figma for phone, laptop and desktop, with Taste Skill for the visual direction, and Joshua
+approves it before any screen is built. It comes after P5, so the design uses what the API really returns. *Why:* moving a box in
+Figma takes a minute, and the same design then serves both the React app (P6) and the Next.js app (P7). Hours: not in the plan's
+estimate.
+
+**30. Only real sales, and only large ones (sections 7, 9).** *Change:* a sale leads to an alert only when it is open to everyone and
+takes more than 30% off. The 30% is the starting value of a setting on the rule. A smaller sale, one for members only, and one that
+does not say how much, are kept and shown, without an alert. A reminder of a filled cart and a personal code are not announcements at
+all. *Why:* Joshua's choice on 1 January 2027, after ten real emails: both retailers send cart reminders that read like a sale.
 
 ## Considered and kept
 

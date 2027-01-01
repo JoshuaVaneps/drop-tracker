@@ -25,6 +25,8 @@ result counts. Until they arrive, build everything except the two retailer reade
 - Reading the message with limits on size, parts and nesting, then the HTML with `htmlparser2` (ADR 0006).
 - One reader for Fabletics and one for Aniqi, each with its own README, behind a registry like the one for pages.
 - Product addresses only through `canonicalAddress`, with the hosts on the retailer's record. Any other link is left out.
+- For a sale, as far as the mail says so: how much is taken off, whether that is "up to", and whether it is for members only
+  (change 30).
 - Dates with `chrono-node`, counted from when the mail arrived, in the time zone the mail names.
 - A fake inbox in `packages/testing`, marked `STUB(S04)`, with invented emails; a contract test suite for any later retailer.
 
@@ -34,7 +36,7 @@ Dependencies to prove and add (DEP-1): `mailparser`, `chrono-node`, `htmlparser2
 
 | Criterion                                                                      | Test or command                                                              |
 | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| SCN-36, SCN-37, SCN-39, SCN-40, SCN-44 and SCN-47                              | Contract tests against the fake inbox                                        |
+| SCN-36, SCN-37, SCN-39, SCN-40, SCN-44, SCN-47 and SCN-50                      | Contract tests against the fake inbox                                        |
 | A forged signature result inside the message is not believed                   | `SEC-1` tests                                                                |
 | A huge, deeply nested or wrongly encoded mail ends safely, in a limited time   | `ARCH-3` tests                                                               |
 | Hidden text, scripts and styles in the HTML do not reach an announcement       | Contract test                                                                |
