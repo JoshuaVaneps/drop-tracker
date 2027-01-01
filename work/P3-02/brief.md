@@ -1,10 +1,12 @@
-# P3-02 Event rules
+# P3-02 Event rules for product pages
 
 Status: planned
 Capstones: FE-01
 Read: `docs/plan/07-monitoring.md` (event rules and idempotency), `work/scenarios.json`
 
 ## Goal
+
+This is the website path: built and tested on fakes, and not in use until a retailer approves. Comes after P3-05.
 
 A pure function takes the known state, a scan and the time, and returns the new state and the events. False alerts are
 worse than late ones, so doubt never becomes an event.

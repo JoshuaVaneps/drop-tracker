@@ -12,7 +12,7 @@ The app people use: pages rendered on the server, forms handled on the server, a
 
 ## Build
 
-- Server-rendered pages using the shared components
+- Server-rendered pages using the shared components, including the release calendar
 - Sign-in with PKCE and a server-side session
 - The `/api/v1` pass-through, with CSRF checks
 - Caching decided page by page

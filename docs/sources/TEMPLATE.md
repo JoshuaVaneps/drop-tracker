@@ -1,10 +1,25 @@
 # Retailer name
 
 Status: not approved
+Email: not subscribed
 Reviewed: not yet
 
-Only Joshua changes the status, to `approved on YYYY-MM-DD`. Letters and terms stay in `private/`; this public record
-holds conclusions.
+`Status` is about reading the website; `Email` is about reading the emails Joshua subscribed to. One says nothing about the
+other. Only Joshua changes them: `Status: approved on YYYY-MM-DD`, and `Email: connected on YYYY-MM-DD`. Letters, terms and
+real emails stay in `private/`; this public record holds conclusions.
+
+## Email
+
+| Question                                            | Finding |
+| --------------------------------------------------- | ------- |
+| Sending domain, read from a real message            |         |
+| Does Gmail report a valid signature for it?         |         |
+| Kinds of email seen: drop, restock, sale, other     |         |
+| Do drop emails give a date? A time and a time zone? |         |
+| Do links name the product, or only a tracking page? |         |
+| How often do they write?                            |         |
+
+## Website
 
 | Question                                       | Finding |
 | ---------------------------------------------- | ------- |
