@@ -2,20 +2,19 @@
 
 A snapshot, rewritten at each handoff. History is in git.
 
-**Now:** P3-01 is merged, and P3-04 is next. The scope is Fabletics and Aniqi, by email first (`docs/plan/CHANGES.md`, 20 to 30).
+**Now:** P3-04 is built and in pull request 12. The scope is Fabletics and Aniqi, by email first (`docs/plan/CHANGES.md`, 20 to 30).
 
 | Item                                         | State                                                                                                                                     |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | P1                                           | Built and merged. Open until Joshua writes "In my own words" and takes the assessment                                                     |
 | P2: schema, row-level security, token checks | Built and merged. Open until Joshua writes "In my own words" for each slice, has the row-level security session, and takes the assessment |
 
-**Next:** P3-04. The brief is `work/P3-04/brief.md`.
+**Next:** P3-05, comparing announcements. What P3-04 learned for it is in `work/P3-04/evidence.md`.
 
 **Waiting for Joshua**
 
 | Decision                                                                                                                            | Needed before                                | Meanwhile                       |
 | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------- |
-| One email from each retailer out of the dedicated Gmail inbox, saved as `.eml` in `private/mail/`. The ten older samples are there  | The sender check against real mail in P3-04  | The rest of P3-04               |
 | A Google Cloud project in Personal mode, made from the inbox's own account (ADR 0009)                                               | P4-06                                        | The fake inbox                  |
 | Permission to read a retailer's website (`docs/sources/`)                                                                           | Live website monitoring; blocks nothing else | Build against the fake retailer |
 | A Figma file in Joshua's own account                                                                                                | P6-01, the design of the screens             | Everything up to P5             |
@@ -25,6 +24,7 @@ A snapshot, rewritten at each handoff. History is in git.
 
 **Known gaps**
 
+- The mail readers know twelve real emails. None gave a future release date, so the release calendar may be mostly empty.
 - Control from a phone has not been tried yet. Steps: `docs/phone.md`.
 - The Codex hooks are tested with sample input, not in a real Codex session. Codex is not installed on this machine.
 - Two moderate minimatch advisories are accepted until 2027-01-31 (`docs/dependencies.md`).

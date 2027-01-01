@@ -138,10 +138,11 @@ would sometimes hide a real alert, and nobody would notice. Two alerts are the s
 queue for reading mail, and a health state for lost access. Google's push messages are not used. The inbox's address and token
 never enter this public repo. ADR 0009.
 
-**24. Four proposed packages, two of them changed (section 4).** `mailparser` and `chrono-node` are added in P3-04, and Google's
+**24. Four proposed packages, two of them changed (section 4).** `chrono-node` is added in P3-04, and Google's
 client in P4-06, each after the usual proof (DEP-1). *Changed:* `@googleapis/gmail` instead of `googleapis`, which is 246 MB
 for the same code; and `htmlparser2` with `css-select` instead of Cheerio, for the reason in change 2, which was checked again
-on 1 January 2027 and still holds.
+on 1 January 2027 and still holds. Also `postal-mime` instead of `mailparser`: it comes from the same makers, needs no other package,
+and has its own limits on nesting, parts and header size, which matter for mail from strangers.
 
 **25. New things people can see (sections 6, 9, 10).** A release calendar, a feed that shows announcements beside product
 events, and rules by retailer and by kind, so sales can be switched off. They join P5, P6 and P7, whose capstone requirements do
@@ -164,10 +165,10 @@ approves it before any screen is built. It comes after P5, so the design uses wh
 Figma takes a minute, and the same design then serves both the React app (P6) and the Next.js app (P7). Hours: not in the plan's
 estimate.
 
-**30. Only real sales, and only large ones (sections 7, 9).** *Change:* a sale leads to an alert only when it is open to everyone and
-takes more than 30% off. The 30% is the starting value of a setting on the rule. A smaller sale, one for members only, and one that
-does not say how much, are kept and shown, without an alert. A reminder of a filled cart and a personal code are not announcements at
-all. *Why:* Joshua's choice on 1 January 2027, after ten real emails: both retailers send cart reminders that read like a sale.
+**30. Only large sales alert (sections 7, 9).** *Change:* a sale leads to an alert only when it takes more than 30% off. The 30% is the
+starting value of a setting on the rule. Sales for members (VIPs) count too, and are marked as such. A smaller sale, and one that does
+not say how much, are kept and shown, without an alert. A reminder of a filled cart and a personal code are not announcements at all.
+*Why:* Joshua's choice on 1 January 2027, after ten real emails: both retailers send cart reminders that read like a sale.
 
 ## Considered and kept
 

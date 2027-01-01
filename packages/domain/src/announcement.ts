@@ -38,16 +38,33 @@ export const releaseSchema = z.discriminatedUnion('precision', [
 ])
 export type Release = z.infer<typeof releaseSchema>
 
-export const announcementSchema = z.strictObject({
-  kind: announcementKindSchema,
-  retailer: slugSchema,
-  name: textSchema(200),
-  release: releaseSchema,
-  /** When the email arrived. */
-  announcedAt: instantSchema,
-  /** Only when the email itself names the product's own address, and after `canonicalAddress`. */
-  productUrl: httpsUrlSchema.optional(),
+/** What a sale takes off, as far as the mail says so. */
+export const saleSchema = z.strictObject({
+  percentOff: z.int().min(1).max(99).optional(),
+  /** The percentage is the most anything is reduced, not what everything is. */
+  upTo: z.boolean(),
+  membersOnly: z.boolean(),
 })
+export type Sale = z.infer<typeof saleSchema>
+
+export const announcementSchema = z
+  .strictObject({
+    kind: announcementKindSchema,
+    retailer: slugSchema,
+    name: textSchema(200),
+    release: releaseSchema,
+    /** When the email arrived. */
+    announcedAt: instantSchema,
+    /** Only when the email itself names the product's own address, and after `canonicalAddress`. */
+    productUrl: httpsUrlSchema.optional(),
+    /** The retailer's page the mail is about, such as a collection. Only for a person to open: it says nothing about identity. */
+    pageUrl: httpsUrlSchema.optional(),
+    sale: saleSchema.optional(),
+  })
+  .refine(({ kind, sale }) => (kind === 'SALE') === (sale !== undefined), {
+    path: ['sale'],
+    error: 'belongs to a sale, and every sale has it',
+  })
 export type Announcement = z.infer<typeof announcementSchema>
 
 export const mailResultSchema = readingSchema(announcementSchema)

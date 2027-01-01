@@ -17,13 +17,13 @@ if (!result.ok) return setAside(result.reason) // "items[0].release.on: must be 
 result.value.items // Announcement[]
 ```
 
-| Name                                                                                | What it is for                                                |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `check`                                                                             | Outside data against a schema, giving a `Result`              |
-| `accept`, `refuse`                                                                  | Make a `Result<T>`: a value, or a reason                      |
-| `readingSchema`                                                                     | One reading of any source, for any kind of item: `Reading<T>` |
-| `scanResultSchema`, `observationSchema`, `observedVariantSchema`                    | Products and stock seen on a page                             |
-| `mailResultSchema`, `announcementSchema`, `announcementKindSchema`, `releaseSchema` | What an email announces, and how exactly its date is known    |
+| Name                                                                                              | What it is for                                                |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `check`                                                                                           | Outside data against a schema, giving a `Result`              |
+| `accept`, `refuse`                                                                                | Make a `Result<T>`: a value, or a reason                      |
+| `readingSchema`                                                                                   | One reading of any source, for any kind of item: `Reading<T>` |
+| `scanResultSchema`, `observationSchema`, `observedVariantSchema`                                  | Products and stock seen on a page                             |
+| `mailResultSchema`, `announcementSchema`, `announcementKindSchema`, `saleSchema`, `releaseSchema` | What an email announces, and how exactly its date is known    |
 
 ## Making values the same
 
