@@ -1,5 +1,6 @@
--- Rows stored before these rules are brought into line first. What cannot be repaired without a choice, such as an event
--- whose color belongs to another product, makes the migration fail and change nothing.
+-- Rows stored before these rules are brought into line first. What cannot be repaired without a choice makes the migration
+-- fail and change nothing: an event whose color belongs to another product, or one person's address stored twice in
+-- different letter case. Repair the rows, mark the migration rolled back with "prisma migrate resolve", and run it again.
 UPDATE "notification_deliveries" SET "next_attempt_at" = now() WHERE "state" = 'PENDING' AND "next_attempt_at" IS NULL;
 UPDATE "monitors" SET "next_due_at" = now() WHERE "enabled" AND "next_due_at" IS NULL;
 UPDATE "events" SET "colorway_id" = "variants"."colorway_id"

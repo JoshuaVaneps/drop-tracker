@@ -1,5 +1,5 @@
 import { once } from 'node:events'
-import { createServer } from 'node:net'
+import { connect, createServer } from 'node:net'
 import type { AddressInfo, Socket } from 'node:net'
 import { expect, test } from 'vitest'
 import { createDatabase } from './index.js'
@@ -41,5 +41,37 @@ test.each([
     for (const socket of sockets) socket.destroy()
     server.close()
     await database.close()
+  }
+})
+
+test('P1-01 the answer follows the database down and up again', async () => {
+  const real = new URL(process.env.DATABASE_URL ?? '')
+  const sockets: Socket[] = []
+  let reachable = false
+  // Stands between the client and the real Postgres, so the test can cut the line.
+  const proxy = createServer((socket) => {
+    sockets.push(socket)
+    socket.on('error', () => undefined)
+    if (!reachable) return socket.destroy()
+    const upstream = connect(Number(real.port), real.hostname)
+    upstream.on('error', () => undefined)
+    socket.on('close', () => upstream.destroy())
+    return socket.pipe(upstream).pipe(socket)
+  }).listen(0, '127.0.0.1')
+  await once(proxy, 'listening')
+  const through = new URL(real)
+  through.hostname = '127.0.0.1'
+  through.port = String((proxy.address() as AddressInfo).port)
+  const database = createDatabase(through.href)
+  try {
+    expect(await database.isUp()).toBe(false)
+    reachable = true
+    expect(await database.isUp()).toBe(true)
+    reachable = false
+    for (const socket of sockets) socket.destroy()
+    expect(await database.isUp()).toBe(false)
+  } finally {
+    await database.close()
+    proxy.close()
   }
 })

@@ -34,6 +34,8 @@ is made again each run.
 - `monitor_seen.subject_id` can point at three tables, so it has no foreign key. The worker has to keep it right.
 - Two-column keys on `events` stop it mixing one product with another's color. Each needs an extra unique index on the
   table it points at, and a key with an empty column is not checked at all, so a check covers that case.
+- An event also names its monitor, and the database does not check that the monitor watches the event's shop. The worker
+  has to keep that right.
 - Work that is waiting must have a time, because `<= now()` never matches an empty value. Whoever enables a monitor has to
   set `next_due_at` in the same statement.
 - Email addresses are compared without case, by an index on `lower(recipient)`. Prisma cannot describe it, so a test
@@ -45,6 +47,9 @@ is made again each run.
 
 Ask whether the migration ran, then whether the constraint exists, then what the code sent. `pnpm db:migrate` says which
 migrations are pending.
+
+A migration that fails blocks the next ones. Repair the rows it names, run `prisma migrate resolve --rolled-back <name>` in
+`packages/db`, then migrate again.
 
 **Cause a failure on purpose.** In `packages/db/prisma/schema.prisma`, give `Retailer` a new line, `country String?`. Do not
 write a migration. Run `pnpm test:integration`. Before you do, guess which test fails and what it says. Then undo it with
