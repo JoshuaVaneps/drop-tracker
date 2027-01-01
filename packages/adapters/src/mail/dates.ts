@@ -20,8 +20,6 @@ const ZONE = /\b(?:[ECMP][SD]?T|UTC|GMT)\b/
 /** "Within 90 days" and "in 3 weeks" are mostly about returns and delivery. */
 const DURATION = /\b(?:minutes?|hours?|days?|weeks?|months?|years?)\b/i
 const DAY_MS = 86_400_000
-/** Each one takes time to read, and no real mail has nearly as many about a release. */
-const MAX_SENTENCES = 40
 /** A date without a year further ahead than this was more likely in the past. */
 const MAX_AHEAD_MS = 200 * DAY_MS
 
@@ -143,7 +141,6 @@ export function releaseFrom(lines: readonly string[], arrived: Date): Release {
   const sentences = lines
     .flatMap(sentencesOf)
     .filter((sentence) => BEGINS.test(sentence) && (RELEASES.test(sentence) || !LOGISTICS.test(sentence)))
-    .slice(0, MAX_SENTENCES)
   const readings = sentences.map((sentence) => readSentence(sentence, arrived))
   const found = readings.flatMap((reading) => (reading.kind === 'found' ? [reading.found] : []))
   const doubt = readings.flatMap((reading) => (reading.kind === 'doubt' ? [reading.words] : []))

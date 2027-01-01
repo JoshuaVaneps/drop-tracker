@@ -47,6 +47,8 @@ const ANOTHER_OFFER =
 /** Lines after the subject that count as the message itself. Further down are product tiles. */
 const LEAD = 15
 const isFinePrint = (line: string): boolean => line.startsWith('*') && /\boffer\b/i.test(line)
+/** Real mails have one or two. Reading dates is slow, so the rest is not read. */
+const MAX_FINE_PRINT = 5
 /** A headline is often cut over lines: "Up to", "50%", "off". Each of these endings waits for the next line. */
 const UNFINISHED =
   /\b(?:up to(?: an extra)?|save|extra)$|(?:^|\s)\d{1,2} ?%$|^(?:drops|dropping|launches|launching|lands|landing|coming|available|arriving|starts|starting)\W*$/i
@@ -255,6 +257,7 @@ export function announcementsIn(
   const lead = leadOf(message)
   const terms = message.lines
     .filter(isFinePrint)
+    .slice(0, MAX_FINE_PRINT)
     .flatMap(sentencesOf)
     .filter((sentence) => !ANOTHER_OFFER.test(sentence))
   const offer = offerIn(subject, lead, terms, message.readerNames)

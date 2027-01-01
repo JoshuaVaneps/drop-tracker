@@ -349,6 +349,7 @@ describe.each(mailReaders)('FE-01 mail from $retailer', (reader) => {
     const took = performance.now() - started
     // Refused for its size, it would prove nothing.
     expect(outcome.outcome).toBe('read')
+    // Without the limits this takes far longer. With them it takes about a tenth of this, so a slow CI machine passes too.
     expect(took).toBeLessThan(1_500)
   })
 
