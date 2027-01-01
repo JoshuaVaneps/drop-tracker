@@ -1,0 +1,251 @@
+import { execFile } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
+import path from 'node:path'
+import { promisify } from 'node:util'
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import { insertSample } from '../scripts/sample.js'
+import type { Sample } from '../scripts/sample.js'
+import { createClient } from './client.js'
+
+// pnpm test:integration makes this database again and migrates it before the tests start.
+const url = process.env.MIGRATION_DATABASE_URL
+if (!url) throw new Error('Run pnpm test:integration, which prepares the database.')
+const { prisma, close } = createClient(url)
+let sample: Sample
+
+beforeAll(async () => {
+  sample = await insertSample(prisma, randomUUID())
+})
+afterAll(close)
+
+const folder = path.resolve(import.meta.dirname, '..')
+const prismaCli = (...args: string[]) =>
+  promisify(execFile)(process.execPath, ['node_modules/prisma/build/index.js', ...args], { cwd: folder })
+
+describe('BE-01 migrations', () => {
+  test('have nothing left to do on a migrated database', { timeout: 30_000 }, async () => {
+    expect((await prismaCli('migrate', 'deploy')).stdout).toContain('No pending migrations')
+  })
+
+  test('build exactly what the schema file describes', { timeout: 30_000 }, async () => {
+    // --exit-code makes a difference an error, which would reject.
+    const args = ['migrate', 'diff', '--from-config-datasource', '--to-schema', 'prisma/schema.prisma']
+    expect((await prismaCli(...args, '--exit-code')).stdout).toContain('No difference detected')
+  })
+
+  test('create the partial indexes that Prisma cannot describe', async () => {
+    const rows = await prisma.$queryRaw<{ name: string; rule: string }[]>`
+      select indexname as name, split_part(indexdef, ' USING btree ', 2) as rule
+      from pg_indexes where schemaname = 'public' and indexdef like '% WHERE %'`
+    expect(Object.fromEntries(rows.map((r) => [r.name, r.rule]))).toEqual({
+      monitors_due_idx: '(next_due_at) WHERE enabled',
+      notification_deliveries_due_idx: `(next_attempt_at) WHERE (state = 'PENDING'::"DeliveryState")`,
+      test_delivery_requests_due_idx: `(created_at) WHERE (state = 'PENDING'::"DeliveryState")`,
+    })
+  })
+
+  test('create exactly these checks, which the drift check cannot see', async () => {
+    const rows = await prisma.$queryRaw<{ name: string; rule: string }[]>`
+      select conname as name, pg_get_constraintdef(oid) as rule
+      from pg_constraint where contype = 'c' and connamespace = 'public'::regnamespace`
+    const lease = 'CHECK (((lease_token IS NULL) = (lease_until IS NULL)))'
+    expect(Object.fromEntries(rows.map((r) => [r.name, r.rule.replace(/\s+/g, ' ')]))).toEqual({
+      events_subject_check:
+        `CHECK ( CASE type WHEN 'NEW_COLORWAY'::"EventType" THEN (colorway_id IS NOT NULL) ` +
+        `WHEN 'RESTOCK'::"EventType" THEN (variant_id IS NOT NULL) ELSE true END)`,
+      monitors_interval_check: 'CHECK ((interval_seconds >= 60))',
+      monitors_lease_check: lease,
+      notification_attempts_number_check: 'CHECK ((attempt_no >= 1))',
+      notification_deliveries_attempts_check: 'CHECK ((attempt_count >= 0))',
+      notification_deliveries_lease_check: lease,
+      sources_interval_check: 'CHECK ((min_interval_seconds >= 60))',
+      test_delivery_requests_lease_check: lease,
+      variants_currency_check: "CHECK ((currency ~ '^[A-Z]{3}$'::text))",
+      variants_price_check: 'CHECK (((price_minor >= 0) AND ((price_minor IS NULL) = (currency IS NULL))))',
+      variants_revision_check: 'CHECK ((availability_revision >= 0))',
+      watch_rules_event_types_check: 'CHECK (((event_types IS NOT NULL) AND (cardinality(event_types) > 0)))',
+      watch_rules_filters_check:
+        'CHECK (((categories IS NOT NULL) AND (sizes IS NOT NULL) AND (colors IS NOT NULL)))',
+    })
+  })
+})
+
+const UNIQUE = 'P2002'
+const FOREIGN_KEY = 'P2003'
+const seen = new Date('2027-01-01T12:00:00Z')
+
+describe('BE-01 the database refuses a duplicate', () => {
+  test('product, in the same shop and region', async () => {
+    const { retailerId, region, externalProductId, name, canonicalUrl } =
+      await prisma.product.findUniqueOrThrow({
+        where: { id: sample.productId },
+      })
+    const copy = {
+      retailerId,
+      region,
+      externalProductId,
+      name,
+      canonicalUrl,
+      firstSeenAt: seen,
+      lastSeenAt: seen,
+    }
+    await expect(prisma.product.create({ data: copy })).rejects.toMatchObject({ code: UNIQUE })
+    await expect(prisma.product.create({ data: { ...copy, region: 'CA' } })).resolves.toBeDefined()
+  })
+
+  test('color of a product', async () => {
+    const data = {
+      productId: sample.productId,
+      externalColorId: 'C01',
+      label: 'x',
+      firstSeenAt: seen,
+      lastSeenAt: seen,
+    }
+    await expect(prisma.colorway.create({ data })).rejects.toMatchObject({ code: UNIQUE })
+  })
+
+  test('variant of a color', async () => {
+    const { externalVariantId } = await prisma.variant.findUniqueOrThrow({ where: { id: sample.variantId } })
+    const data = { colorwayId: sample.colorwayId, externalVariantId, lastObservedAt: seen }
+    await expect(prisma.variant.create({ data })).rejects.toMatchObject({ code: UNIQUE })
+  })
+
+  test('event, which is the last guard against a duplicate alert', async () => {
+    const { dedupeKey } = await prisma.event.findUniqueOrThrow({ where: { id: sample.eventId } })
+    const data = {
+      dedupeKey,
+      monitorId: sample.monitorId,
+      retailerId: sample.retailerId,
+      productId: sample.productId,
+      variantId: sample.variantId,
+      type: 'RESTOCK' as const,
+      occurredAt: new Date(),
+      payload: {},
+    }
+    await expect(prisma.event.create({ data })).rejects.toMatchObject({ code: UNIQUE })
+  })
+
+  test('delivery of one event to one person on one channel', async () => {
+    const data = { eventId: sample.eventId, userId: sample.ada.id, channelId: sample.ada.channelId }
+    await expect(prisma.notificationDelivery.create({ data })).rejects.toMatchObject({ code: UNIQUE })
+  })
+
+  test('attempt number for a delivery', async () => {
+    const data = { deliveryId: sample.ada.deliveryId, attemptNo: 1, startedAt: seen }
+    await prisma.notificationAttempt.create({ data })
+    await expect(prisma.notificationAttempt.create({ data })).rejects.toMatchObject({ code: UNIQUE })
+  })
+
+  test('scan of one time slot', async () => {
+    const data = { monitorId: sample.monitorId, slotKey: 'slot', startedAt: seen, parserVersion: '1' }
+    await prisma.scanRun.create({ data })
+    await expect(prisma.scanRun.create({ data })).rejects.toMatchObject({ code: UNIQUE })
+  })
+
+  test('sighting of one item by one monitor', async () => {
+    const data = {
+      monitorId: sample.monitorId,
+      subjectType: 'PRODUCT' as const,
+      subjectId: sample.productId,
+      firstSeenAt: seen,
+      lastSeenAt: seen,
+    }
+    await prisma.monitorSeen.create({ data })
+    await expect(prisma.monitorSeen.create({ data })).rejects.toMatchObject({ code: UNIQUE })
+  })
+
+  test('monitor, source, shop, channel or person', async () => {
+    const { sourceId } = await prisma.monitor.findUniqueOrThrow({ where: { id: sample.monitorId } })
+    const source = await prisma.source.findUniqueOrThrow({ where: { id: sourceId }, omit: { id: true } })
+    const shop = await prisma.retailer.findUniqueOrThrow({
+      where: { id: sample.retailerId },
+      omit: { id: true },
+    })
+    const person = await prisma.profile.findUniqueOrThrow({
+      where: { id: sample.ada.id },
+      omit: { id: true },
+    })
+    const channel = { userId: sample.ada.id, type: 'EMAIL' as const, recipient: 'ada@example.com' }
+    for (const attempt of [
+      () => prisma.monitor.create({ data: { sourceId, intervalSeconds: 1_800 } }),
+      () => prisma.source.create({ data: source }),
+      () => prisma.retailer.create({ data: shop }),
+      () => prisma.profile.create({ data: person }),
+      () => prisma.notificationChannel.create({ data: channel }),
+    ]) {
+      await expect(attempt()).rejects.toMatchObject({ code: UNIQUE })
+    }
+  })
+})
+
+describe('BE-01 the database refuses bad values', () => {
+  const variant = (data: object) => prisma.variant.update({ where: { id: sample.variantId }, data })
+  const monitor = (data: object) => prisma.monitor.update({ where: { id: sample.monitorId }, data })
+
+  test.each([
+    ['a negative price', () => variant({ priceMinor: -1 })],
+    ['a price with no currency', () => variant({ currency: null })],
+    ['a currency that is not a code', () => variant({ currency: 'us$' })],
+    ['a scan interval under a minute', () => monitor({ intervalSeconds: 59 })],
+    ['half a lease', () => monitor({ leaseToken: randomUUID() })],
+    [
+      'a rule that watches for nothing',
+      () => prisma.watchRule.update({ where: { id: sample.ada.ruleId }, data: { eventTypes: [] } }),
+    ],
+    [
+      'a new-color event that names no color',
+      () => prisma.event.update({ where: { id: sample.eventId }, data: { type: 'NEW_COLORWAY' } }),
+    ],
+    [
+      'a restock event that names no variant',
+      () => prisma.event.update({ where: { id: sample.eventId }, data: { type: 'RESTOCK' } }),
+    ],
+  ])('%s', async (_, attempt) => {
+    await expect(attempt()).rejects.toThrow(/check constraint|_check/i)
+  })
+})
+
+describe('SCN-30 a channel stays with its owner', () => {
+  test("a rule cannot use another person's channel", async () => {
+    const change = prisma.watchRule.update({
+      where: { id: sample.ada.ruleId },
+      data: { channelId: sample.ben.channelId },
+    })
+    await expect(change).rejects.toMatchObject({ code: FOREIGN_KEY })
+  })
+
+  test('nor can a delivery or a test message', async () => {
+    const mixed = { userId: sample.ada.id, channelId: sample.ben.channelId }
+    const delivery = prisma.notificationDelivery.create({ data: { ...mixed, eventId: sample.eventId } })
+    await expect(delivery).rejects.toMatchObject({ code: FOREIGN_KEY })
+    const request = prisma.testDeliveryRequest.create({ data: { ...mixed, expiresAt: seen } })
+    await expect(request).rejects.toMatchObject({ code: FOREIGN_KEY })
+  })
+})
+
+describe('BE-01 column types', () => {
+  test('every price is a whole number and every time has a time zone', async () => {
+    const columns = await prisma.$queryRaw<{ name: string; type: string }[]>`
+      select table_name || '.' || column_name as name, data_type as type
+      from information_schema.columns
+      where table_schema = 'public' and table_name <> '_prisma_migrations'`
+    const typesOf = (pick: RegExp) => [
+      ...new Set(columns.filter((c) => pick.test(c.name)).map((c) => c.type)),
+    ]
+    expect(typesOf(/_minor$/)).toEqual(['integer'])
+    expect(typesOf(/(_at|_until)$/)).toEqual(['timestamp with time zone'])
+    expect(
+      columns.filter((c) => /^(date|timestamp without|time |real|double|numeric|money)/.test(c.type)),
+    ).toEqual([])
+  })
+
+  test('deleting a person removes what is theirs and nothing else', async () => {
+    const other = await insertSample(prisma, randomUUID())
+    await prisma.profile.delete({ where: { id: other.ada.id } })
+    const left = { where: { userId: other.ada.id } }
+    expect(await prisma.watchRule.count(left)).toBe(0)
+    expect(await prisma.notificationDelivery.count(left)).toBe(0)
+    expect(await prisma.watchRule.count({ where: { userId: other.ben.id } })).toBe(1)
+    expect(await prisma.event.count({ where: { id: other.eventId } })).toBe(1)
+  })
+})

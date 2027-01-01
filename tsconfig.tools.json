@@ -1,11 +1,17 @@
 {
   "extends": "./tsconfig.base.json",
-  "compilerOptions": { "noEmit": true, "types": ["node"], "lib": ["ES2024", "DOM"] },
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"],
+    "lib": ["ES2024", "DOM"]
+  },
   "include": [
     "*.config.ts",
     "tests/**/*.ts",
     "apps/api/src/**/*.test.ts",
     "apps/worker/src/**/*.test.ts",
-    "packages/*/src/**/*.test.ts"
+    "packages/*/src/**/*.test.ts",
+    "packages/db/prisma.config.ts",
+    "packages/db/scripts/*.ts"
   ]
 }

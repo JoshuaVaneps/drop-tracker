@@ -2,15 +2,14 @@
 
 A snapshot, rewritten at each handoff. History is in git.
 
-**Now:** P1, the foundation. Built; closing it waits for Joshua.
+**Now:** P2, data and identity.
 
-| Item                                                  | State                                         |
-| ----------------------------------------------------- | --------------------------------------------- |
-| P1-01 repo, agent setup, checks, CI, running skeleton | Built. `learning.md` needs Joshua's own words |
-| P1 assessment                                         | Not taken                                     |
+| Item                        | State                                                                                 |
+| --------------------------- | ------------------------------------------------------------------------------------- |
+| P1                          | Built and merged. Open until Joshua writes "In my own words" and takes the assessment |
+| P2-01 schema and migrations | Built, on `feat/P2-01-schema`                                                         |
 
-**Next:** P2-01, the database schema and migrations. Branch `feat/P2-01-schema`; the brief is `work/P2-01/brief.md`.
-P2 can start before the P1 assessment is taken, but P1 stays open until it is.
+**Next:** P2-02, database roles and row-level security. The brief is `work/P2-02/brief.md`.
 
 **Waiting for Joshua**
 

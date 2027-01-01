@@ -5,6 +5,8 @@ import { localEnv, root } from './ports.mjs'
 const env = { ...process.env, ...localEnv() }
 const first = spawnSync('pnpm exec tsc -b', { cwd: root, shell: true, stdio: 'inherit' })
 if (first.status !== 0) process.exit(first.status ?? 1)
+const migrated = spawnSync('node scripts/db.mjs migrate', { cwd: root, shell: true, stdio: 'inherit' })
+if (migrated.status !== 0) process.exit(migrated.status ?? 1)
 
 const watch = 'pnpm exec tsx watch --conditions=@drop-tracker/source'
 const commands = {

@@ -1,6 +1,6 @@
 # P2-01 Schema and migrations
 
-Status: planned
+Status: in-progress
 Capstones: BE-01
 Read: `docs/plan/05-database-identity.md` (data model, migration checklist), `docs/plan/CHANGES.md` (1, 2)
 

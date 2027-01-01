@@ -1,6 +1,6 @@
 # P2 Data and identity
 
-Status: planned
+Status: in-progress
 Capstones: BE-01
 Read: `docs/plan/05-database-identity.md`, `docs/plan/11-security.md`
 

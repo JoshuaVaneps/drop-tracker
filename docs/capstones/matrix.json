@@ -209,7 +209,7 @@
       "capstone": "BE-01",
       "criterion": "Data persisted in Postgres through Prisma, with committed migrations",
       "phase": "P2-01",
-      "status": "planned"
+      "status": "in-progress"
     },
     {
       "id": "BE-01.4",

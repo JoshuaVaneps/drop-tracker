@@ -15,7 +15,8 @@ You need Git, Docker, and pnpm (`corepack enable pnpm`). pnpm fetches the right 
 pnpm install
 pnpm run doctor        # says what is missing
 pnpm services:up       # Postgres and Valkey, reachable only from this machine
-pnpm dev               # web, SPA, API and worker; prints their addresses
+pnpm db:seed           # optional: invented products and people, after pnpm db:migrate
+pnpm dev               # applies migrations, then starts web, SPA, API and worker; prints their addresses
 ```
 
 `pnpm check` runs the fast checks. `pnpm check:all` runs everything CI does; it needs
