@@ -13,7 +13,9 @@ becomes a date.
 ## Needs Joshua first
 
 Five to ten real emails from each retailer, saved as `.eml` in `private/mail/`, with at least one drop, one sale and one that
-announces nothing. Until they arrive, build everything except the two retailer readers.
+announces nothing. Older ones from another inbox of Joshua's are fine for learning the layouts; note their age, since layouts
+change. The sender check needs at least one message per retailer from the dedicated inbox, because only Gmail's own signature
+result counts. Until they arrive, build everything except the two retailer readers.
 
 ## Build
 

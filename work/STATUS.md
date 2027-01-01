@@ -15,7 +15,7 @@ A snapshot, rewritten at each handoff. History is in git.
 
 | Decision                                                                                                                            | Needed before                                | Meanwhile                       |
 | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------- |
-| Five to ten real emails from each retailer, saved as `.eml` in `private/mail/`                                                      | The two retailer readers in P3-04            | P3-01, and the rest of P3-04    |
+| Five to ten real emails from each retailer, saved as `.eml` in `private/mail/`. Older ones from another inbox are fine              | The two retailer readers in P3-04            | P3-01, and the rest of P3-04    |
 | Is Aniqi the brand described in `docs/sources/aniqi.md`?                                                                            | P3-04                                        | The same                        |
 | A Google Cloud project in Personal mode, made from the inbox's own account (ADR 0009)                                               | P4-06                                        | The fake inbox                  |
 | Permission to read a retailer's website (`docs/sources/`)                                                                           | Live website monitoring; blocks nothing else | Build against the fake retailer |
