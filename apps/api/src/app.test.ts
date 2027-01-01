@@ -2,7 +2,11 @@ import request from 'supertest'
 import { describe, expect, test } from 'vitest'
 import { createApp } from './app.js'
 
-const withDatabase = (isUp: () => Promise<boolean>) => request(createApp({ database: { isUp } }))
+const unused = {
+  verifyToken: () => Promise.reject(new Error('not used here')),
+  ownProfile: () => Promise.reject(new Error('not used here')),
+}
+const withDatabase = (isUp: () => Promise<boolean>) => request(createApp({ database: { isUp }, ...unused }))
 const up = () => Promise.resolve(true)
 const down = () => Promise.resolve(false)
 

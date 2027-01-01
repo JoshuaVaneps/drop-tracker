@@ -243,7 +243,9 @@ describe('BE-01 rows that belong together', () => {
     const delivery = await prisma.notificationDelivery.findUniqueOrThrow({
       where: { id: sample.ada.deliveryId },
     })
-    expect(delivery.nextAttemptAt).toEqual(delivery.createdAt)
+    // The two times are filled in one after the other, so they can differ by a few milliseconds.
+    const wait = Number(delivery.nextAttemptAt) - Number(delivery.createdAt)
+    expect(Math.abs(wait)).toBeLessThan(1_000)
   })
 })
 

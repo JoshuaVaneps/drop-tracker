@@ -10,7 +10,35 @@ const host = z.string().min(1).default('127.0.0.1')
 
 // Each service has its own database role, so each has its own address.
 const postgres = urlOf(/^postgres(ql)?$/)
-const apiSchema = z.object({ API_PORT: port, HOST: host, API_DATABASE_URL: postgres })
+
+/** An address of an Amazon Cognito user pool, the only sign-in system real people use. */
+const COGNITO = /^https:\/\/cognito-idp\.[a-z0-9-]+\.amazonaws\.com\/[\w-]+$/
+
+/**
+ * Trusting a test issuer in the cloud would let anyone who has its key be anyone. So it takes a second setting, and works
+ * only while the API listens to this machine alone, which no cloud service does. NODE_ENV is a third check, not the only one.
+ */
+const apiSchema = z
+  .object({
+    API_PORT: port,
+    HOST: host,
+    API_DATABASE_URL: postgres,
+    AUTH_ISSUER: z.url({ protocol: /^https$/ }),
+    AUTH_CLIENT_IDS: z
+      .string()
+      .transform((list) => list.split(',').map((id) => id.trim()))
+      .pipe(z.array(z.string().min(1)).min(1)),
+    AUTH_ALLOW_TEST_ISSUER: z.stringbool().default(false),
+    NODE_ENV: z.string().optional(),
+  })
+  .refine(
+    (c) =>
+      COGNITO.test(c.AUTH_ISSUER) ||
+      (c.AUTH_ALLOW_TEST_ISSUER && c.HOST === '127.0.0.1' && c.NODE_ENV !== 'production'),
+    {
+      path: ['AUTH_ISSUER'],
+    },
+  )
 const workerSchema = z.object({
   WORKER_PORT: port,
   HOST: host,

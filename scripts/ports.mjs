@@ -50,6 +50,10 @@ export function localEnv() {
       WORKER_DATABASE_URL: database('drop_tracker_worker'),
       MIGRATION_DATABASE_URL: database('drop_tracker'),
       QUEUE_REDIS_URL: `redis://127.0.0.1:${p.VALKEY_PORT}`,
+      // Nothing answers at this address: there is no sign-in to use until P7. Tests make their own issuer.
+      AUTH_ISSUER: 'https://issuer.example/local',
+      AUTH_CLIENT_IDS: 'local-web',
+      AUTH_ALLOW_TEST_ISSUER: 'true',
       INTERNAL_API_URL: `http://127.0.0.1:${p.API_PORT}`,
     }).map(([k, v]) => [k, String(v)]),
   )
