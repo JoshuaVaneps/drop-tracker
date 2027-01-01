@@ -35,7 +35,7 @@
       "proveIn": [
         "root"
       ],
-      "verified": "6.0.3 on 2026-12-31"
+      "verified": "6.0.3 on 2027-01-01"
     },
     "@types/node": {
       "version": "24.19.5",
@@ -43,7 +43,7 @@
       "proveIn": [
         "root"
       ],
-      "verified": "24.19.5 on 2026-12-31"
+      "verified": "24.19.5 on 2027-01-01"
     },
     "tsx": {
       "version": "4.23.16",
@@ -51,7 +51,7 @@
       "proveIn": [
         "root"
       ],
-      "verified": "4.23.16 on 2026-12-31"
+      "verified": "4.23.16 on 2027-01-01"
     },
     "eslint": {
       "version": "10.17.0",
@@ -59,7 +59,7 @@
       "proveIn": [
         "root"
       ],
-      "verified": "10.17.0 on 2026-12-31"
+      "verified": "10.17.0 on 2027-01-01"
     },
     "@eslint/js": {
       "version": "10.0.1",
@@ -67,7 +67,7 @@
       "proveIn": [
         "root"
       ],
-      "verified": "10.0.1 on 2026-12-31"
+      "verified": "10.0.1 on 2027-01-01"
     },
     "typescript-eslint": {
       "version": "8.77.0",
@@ -75,7 +75,7 @@
       "proveIn": [
         "root"
       ],
-      "verified": "8.77.0 on 2026-12-31"
+      "verified": "8.77.0 on 2027-01-01"
     },
     "eslint-plugin-jsx-a11y-x": {
       "version": "0.2.1",
@@ -83,7 +83,7 @@
       "proveIn": [
         "root"
       ],
-      "verified": "0.2.1 on 2026-12-31"
+      "verified": "0.2.1 on 2027-01-01"
     },
     "eslint-plugin-react-hooks": {
       "version": "7.1.1",
@@ -91,7 +91,7 @@
       "proveIn": [
         "root"
       ],
-      "verified": "7.1.1 on 2026-12-31"
+      "verified": "7.1.1 on 2027-01-01"
     },
     "@next/eslint-plugin-next": {
       "version": "16.5.3",
@@ -99,7 +99,7 @@
       "proveIn": [
         "root"
       ],
-      "verified": "16.5.3 on 2026-12-31"
+      "verified": "16.5.3 on 2027-01-01"
     },
     "prettier": {
       "version": "3.10.3",
@@ -107,7 +107,7 @@
       "proveIn": [
         "root"
       ],
-      "verified": "3.10.3 on 2026-12-31"
+      "verified": "3.10.3 on 2027-01-01"
     },
     "vitest": {
       "version": "5.1.2",
@@ -115,7 +115,7 @@
       "proveIn": [
         "root"
       ],
-      "verified": "5.1.2 on 2026-12-31"
+      "verified": "5.1.2 on 2027-01-01"
     },
     "@vitest/coverage-v8": {
       "version": "5.1.2",
@@ -123,7 +123,7 @@
       "proveIn": [
         "root"
       ],
-      "verified": "5.1.2 on 2026-12-31"
+      "verified": "5.1.2 on 2027-01-01"
     },
     "@playwright/test": {
       "version": "1.66.1",
@@ -131,7 +131,7 @@
       "proveIn": [
         "root"
       ],
-      "verified": "1.66.1 on 2026-12-31"
+      "verified": "1.66.1 on 2027-01-01"
     },
     "@axe-core/playwright": {
       "version": "4.14.1",
@@ -139,7 +139,7 @@
       "proveIn": [
         "root"
       ],
-      "verified": "4.14.1 on 2026-12-31"
+      "verified": "4.14.1 on 2027-01-01"
     },
     "axe-core": {
       "version": "4.14.1",
@@ -147,7 +147,7 @@
       "proveIn": [
         "root"
       ],
-      "verified": "4.14.1 on 2026-12-31"
+      "verified": "4.14.1 on 2027-01-01"
     },
     "@lhci/cli": {
       "version": "0.18.0",
@@ -155,7 +155,7 @@
       "proveIn": [
         "root"
       ],
-      "verified": "0.18.0 on 2026-12-31"
+      "verified": "0.18.0 on 2027-01-01"
     },
     "jsdom": {
       "version": "31.3.0",
@@ -163,7 +163,7 @@
       "proveIn": [
         "root"
       ],
-      "verified": "31.3.0 on 2026-12-31"
+      "verified": "31.3.0 on 2027-01-01"
     },
     "@testing-library/react": {
       "version": "16.3.3",
@@ -171,7 +171,7 @@
       "proveIn": [
         "root"
       ],
-      "verified": "16.3.3 on 2026-12-31"
+      "verified": "16.3.3 on 2027-01-01"
     },
     "@testing-library/dom": {
       "version": "10.4.2",
@@ -179,7 +179,7 @@
       "proveIn": [
         "root"
       ],
-      "verified": "10.4.2 on 2026-12-31"
+      "verified": "10.4.2 on 2027-01-01"
     },
     "@testing-library/jest-dom": {
       "version": "8.0.0",
@@ -187,7 +187,7 @@
       "proveIn": [
         "root"
       ],
-      "verified": "8.0.0 on 2026-12-31"
+      "verified": "8.0.0 on 2027-01-01"
     },
     "@testing-library/user-event": {
       "version": "14.6.15",
@@ -195,7 +195,7 @@
       "proveIn": [
         "root"
       ],
-      "verified": "14.6.15 on 2026-12-31"
+      "verified": "14.6.15 on 2027-01-01"
     },
     "react": {
       "version": "19.3.1",
@@ -205,7 +205,7 @@
         "web",
         "root"
       ],
-      "verified": "19.3.1 on 2026-12-31"
+      "verified": "19.3.1 on 2027-01-01"
     },
     "react-dom": {
       "version": "19.3.1",
@@ -215,7 +215,7 @@
         "web",
         "root"
       ],
-      "verified": "19.3.1 on 2026-12-31"
+      "verified": "19.3.1 on 2027-01-01"
     },
     "@types/react": {
       "version": "19.3.4",
@@ -225,7 +225,7 @@
         "web",
         "root"
       ],
-      "verified": "19.3.4 on 2026-12-31"
+      "verified": "19.3.4 on 2027-01-01"
     },
     "@types/react-dom": {
       "version": "19.3.0",
@@ -235,7 +235,7 @@
         "web",
         "root"
       ],
-      "verified": "19.3.0 on 2026-12-31"
+      "verified": "19.3.0 on 2027-01-01"
     },
     "vite": {
       "version": "8.4.6",
@@ -243,7 +243,7 @@
       "proveIn": [
         "spa"
       ],
-      "verified": "8.4.6 on 2026-12-31"
+      "verified": "8.4.6 on 2027-01-01"
     },
     "@vitejs/plugin-react": {
       "version": "6.4.0",
@@ -251,7 +251,7 @@
       "proveIn": [
         "spa"
       ],
-      "verified": "6.4.0 on 2026-12-31"
+      "verified": "6.4.0 on 2027-01-01"
     },
     "react-router": {
       "version": "8.5.5",
@@ -259,7 +259,7 @@
       "proveIn": [
         "spa"
       ],
-      "verified": "8.5.5 on 2026-12-31"
+      "verified": "8.5.5 on 2027-01-01"
     },
     "zustand": {
       "version": "5.1.1",
@@ -268,7 +268,7 @@
         "spa",
         "web"
       ],
-      "verified": "5.1.1 on 2026-12-31"
+      "verified": "5.1.1 on 2027-01-01"
     },
     "@tanstack/react-query": {
       "version": "5.108.9",
@@ -277,7 +277,7 @@
         "spa",
         "web"
       ],
-      "verified": "5.108.9 on 2026-12-31"
+      "verified": "5.108.9 on 2027-01-01"
     },
     "react-hook-form": {
       "version": "7.94.0",
@@ -286,7 +286,7 @@
         "spa",
         "web"
       ],
-      "verified": "7.94.0 on 2026-12-31"
+      "verified": "7.94.0 on 2027-01-01"
     },
     "@hookform/resolvers": {
       "version": "7.0.29",
@@ -295,7 +295,7 @@
         "spa",
         "web"
       ],
-      "verified": "7.0.29 on 2026-12-31"
+      "verified": "7.0.29 on 2027-01-01"
     },
     "zod": {
       "version": "4.6.7",
@@ -306,7 +306,7 @@
         "api",
         "worker"
       ],
-      "verified": "4.6.7 on 2026-12-31"
+      "verified": "4.6.7 on 2027-01-01"
     },
     "tailwindcss": {
       "version": "4.3.5",
@@ -315,7 +315,7 @@
         "spa",
         "web"
       ],
-      "verified": "4.3.5 on 2026-12-31"
+      "verified": "4.3.5 on 2027-01-01"
     },
     "@tailwindcss/vite": {
       "version": "4.3.5",
@@ -323,7 +323,7 @@
       "proveIn": [
         "spa"
       ],
-      "verified": "4.3.5 on 2026-12-31"
+      "verified": "4.3.5 on 2027-01-01"
     },
     "@tailwindcss/postcss": {
       "version": "4.3.5",
@@ -331,7 +331,7 @@
       "proveIn": [
         "web"
       ],
-      "verified": "4.3.5 on 2026-12-31"
+      "verified": "4.3.5 on 2027-01-01"
     },
     "postcss": {
       "version": "8.5.35",
@@ -339,7 +339,7 @@
       "proveIn": [
         "web"
       ],
-      "verified": "8.5.35 on 2026-12-31"
+      "verified": "8.5.35 on 2027-01-01"
     },
     "lucide-react": {
       "version": "1.96.0",
@@ -347,7 +347,7 @@
       "proveIn": [
         "spa"
       ],
-      "verified": "1.96.0 on 2026-12-31"
+      "verified": "1.96.0 on 2027-01-01"
     },
     "clsx": {
       "version": "2.1.1",
@@ -355,7 +355,7 @@
       "proveIn": [
         "spa"
       ],
-      "verified": "2.1.1 on 2026-12-31"
+      "verified": "2.1.1 on 2027-01-01"
     },
     "tailwind-merge": {
       "version": "3.7.3",
@@ -363,7 +363,7 @@
       "proveIn": [
         "spa"
       ],
-      "verified": "3.7.3 on 2026-12-31"
+      "verified": "3.7.3 on 2027-01-01"
     },
     "web-vitals": {
       "version": "6.2.3",
@@ -371,7 +371,7 @@
       "proveIn": [
         "spa"
       ],
-      "verified": "6.2.3 on 2026-12-31"
+      "verified": "6.2.3 on 2027-01-01"
     },
     "storybook": {
       "version": "11.1.0",
@@ -379,7 +379,7 @@
       "proveIn": [
         "spa"
       ],
-      "verified": "11.1.0 on 2026-12-31"
+      "verified": "11.1.0 on 2027-01-01"
     },
     "@storybook/react-vite": {
       "version": "11.1.0",
@@ -387,7 +387,7 @@
       "proveIn": [
         "spa"
       ],
-      "verified": "11.1.0 on 2026-12-31"
+      "verified": "11.1.0 on 2027-01-01"
     },
     "@storybook/addon-docs": {
       "version": "11.1.0",
@@ -395,7 +395,7 @@
       "proveIn": [
         "spa"
       ],
-      "verified": "11.1.0 on 2026-12-31"
+      "verified": "11.1.0 on 2027-01-01"
     },
     "@storybook/addon-a11y": {
       "version": "11.1.0",
@@ -403,7 +403,7 @@
       "proveIn": [
         "spa"
       ],
-      "verified": "11.1.0 on 2026-12-31"
+      "verified": "11.1.0 on 2027-01-01"
     },
     "next": {
       "version": "16.5.3",
@@ -411,7 +411,7 @@
       "proveIn": [
         "web"
       ],
-      "verified": "16.5.3 on 2026-12-31"
+      "verified": "16.5.3 on 2027-01-01"
     },
     "server-only": {
       "version": "0.0.1",
@@ -419,7 +419,7 @@
       "proveIn": [
         "web"
       ],
-      "verified": "0.0.1 on 2026-12-31"
+      "verified": "0.0.1 on 2027-01-01"
     },
     "openid-client": {
       "version": "6.9.1",
@@ -427,7 +427,7 @@
       "proveIn": [
         "web"
       ],
-      "verified": "6.9.1 on 2026-12-31"
+      "verified": "6.9.1 on 2027-01-01"
     },
     "ioredis": {
       "version": "6.2.0",
@@ -436,7 +436,7 @@
         "web",
         "worker"
       ],
-      "verified": "6.2.0 on 2026-12-31"
+      "verified": "6.2.0 on 2027-01-01"
     },
     "express": {
       "version": "5.3.0",
@@ -444,7 +444,7 @@
       "proveIn": [
         "api"
       ],
-      "verified": "5.3.0 on 2026-12-31"
+      "verified": "5.3.0 on 2027-01-01"
     },
     "@types/express": {
       "version": "5.0.6",
@@ -452,7 +452,7 @@
       "proveIn": [
         "api"
       ],
-      "verified": "5.0.6 on 2026-12-31"
+      "verified": "5.0.6 on 2027-01-01"
     },
     "helmet": {
       "version": "9.0.0",
@@ -460,7 +460,7 @@
       "proveIn": [
         "api"
       ],
-      "verified": "9.0.0 on 2026-12-31"
+      "verified": "9.0.0 on 2027-01-01"
     },
     "express-rate-limit": {
       "version": "8.7.6",
@@ -468,7 +468,7 @@
       "proveIn": [
         "api"
       ],
-      "verified": "8.7.6 on 2026-12-31"
+      "verified": "8.7.6 on 2027-01-01"
     },
     "pino": {
       "version": "10.4.0",
@@ -477,7 +477,7 @@
         "api",
         "worker"
       ],
-      "verified": "10.4.0 on 2026-12-31"
+      "verified": "10.4.0 on 2027-01-01"
     },
     "pino-http": {
       "version": "11.0.0",
@@ -485,7 +485,7 @@
       "proveIn": [
         "api"
       ],
-      "verified": "11.0.0 on 2026-12-31"
+      "verified": "11.0.0 on 2027-01-01"
     },
     "aws-jwt-verify": {
       "version": "5.2.1",
@@ -493,7 +493,7 @@
       "proveIn": [
         "api"
       ],
-      "verified": "5.2.1 on 2026-12-31"
+      "verified": "5.2.1 on 2027-01-01"
     },
     "@aws-sdk/client-cognito-identity-provider": {
       "version": "3.1197.0",
@@ -501,7 +501,7 @@
       "proveIn": [
         "api"
       ],
-      "verified": "3.1197.0 on 2026-12-31"
+      "verified": "3.1197.0 on 2027-01-01"
     },
     "@asteasolutions/zod-to-openapi": {
       "version": "9.3.0",
@@ -509,7 +509,7 @@
       "proveIn": [
         "api"
       ],
-      "verified": "9.3.0 on 2026-12-31"
+      "verified": "9.3.0 on 2027-01-01"
     },
     "swagger-ui-express": {
       "version": "5.0.1",
@@ -517,7 +517,7 @@
       "proveIn": [
         "api"
       ],
-      "verified": "5.0.1 on 2026-12-31"
+      "verified": "5.0.1 on 2027-01-01"
     },
     "@types/swagger-ui-express": {
       "version": "4.1.8",
@@ -525,7 +525,7 @@
       "proveIn": [
         "api"
       ],
-      "verified": "4.1.8 on 2026-12-31"
+      "verified": "4.1.8 on 2027-01-01"
     },
     "prisma": {
       "version": "7.10.1",
@@ -533,7 +533,7 @@
       "proveIn": [
         "api"
       ],
-      "verified": "7.10.1 on 2026-12-31"
+      "verified": "7.10.1 on 2027-01-01"
     },
     "@prisma/client": {
       "version": "7.10.1",
@@ -541,7 +541,7 @@
       "proveIn": [
         "api"
       ],
-      "verified": "7.10.1 on 2026-12-31"
+      "verified": "7.10.1 on 2027-01-01"
     },
     "@prisma/adapter-pg": {
       "version": "7.10.1",
@@ -549,7 +549,7 @@
       "proveIn": [
         "api"
       ],
-      "verified": "7.10.1 on 2026-12-31"
+      "verified": "7.10.1 on 2027-01-01"
     },
     "pg": {
       "version": "8.23.1",
@@ -557,7 +557,7 @@
       "proveIn": [
         "api"
       ],
-      "verified": "8.23.1 on 2026-12-31"
+      "verified": "8.23.1 on 2027-01-01"
     },
     "@types/pg": {
       "version": "8.23.1",
@@ -565,7 +565,7 @@
       "proveIn": [
         "api"
       ],
-      "verified": "8.23.1 on 2026-12-31"
+      "verified": "8.23.1 on 2027-01-01"
     },
     "supertest": {
       "version": "7.3.2",
@@ -573,7 +573,7 @@
       "proveIn": [
         "api"
       ],
-      "verified": "7.3.2 on 2026-12-31"
+      "verified": "7.3.2 on 2027-01-01"
     },
     "@types/supertest": {
       "version": "7.2.1",
@@ -581,7 +581,7 @@
       "proveIn": [
         "api"
       ],
-      "verified": "7.2.1 on 2026-12-31"
+      "verified": "7.2.1 on 2027-01-01"
     },
     "jose": {
       "version": "6.3.1",
@@ -589,7 +589,7 @@
       "proveIn": [
         "api"
       ],
-      "verified": "6.3.1 on 2026-12-31"
+      "verified": "6.3.1 on 2027-01-01"
     },
     "bullmq": {
       "version": "6.9.1",
@@ -597,7 +597,7 @@
       "proveIn": [
         "worker"
       ],
-      "verified": "6.9.1 on 2026-12-31"
+      "verified": "6.9.1 on 2027-01-01"
     },
     "resend": {
       "version": "6.51.2",
@@ -605,7 +605,7 @@
       "proveIn": [
         "worker"
       ],
-      "verified": "6.51.2 on 2026-12-31"
+      "verified": "6.51.2 on 2027-01-01"
     },
     "htmlparser2": {
       "version": "12.0.0",
@@ -613,7 +613,7 @@
       "proveIn": [
         "worker"
       ],
-      "verified": "12.0.0 on 2026-12-31"
+      "verified": "12.0.0 on 2027-01-01"
     },
     "css-select": {
       "version": "7.0.0",
@@ -621,7 +621,7 @@
       "proveIn": [
         "worker"
       ],
-      "verified": "7.0.0 on 2026-12-31"
+      "verified": "7.0.0 on 2027-01-01"
     },
     "domutils": {
       "version": "4.1.2",
@@ -629,7 +629,23 @@
       "proveIn": [
         "worker"
       ],
-      "verified": "4.1.2 on 2026-12-31"
+      "verified": "4.1.2 on 2027-01-01"
+    },
+    "postal-mime": {
+      "version": "4.3.0",
+      "phase": "P3",
+      "proveIn": [
+        "worker"
+      ],
+      "verified": "4.3.0 on 2027-01-01"
+    },
+    "chrono-node": {
+      "version": "2.10.3",
+      "phase": "P3",
+      "proveIn": [
+        "worker"
+      ],
+      "verified": "2.10.3 on 2027-01-01"
     }
   },
   "overrides": {
@@ -643,7 +659,7 @@
     }
   },
   "lastRun": {
-    "date": "2026-12-31",
+    "date": "2027-01-01",
     "ok": true,
     "node": "24.24.0",
     "platform": "win32",
@@ -656,7 +672,7 @@
       {
         "check": "Availability",
         "ok": true,
-        "detail": "73 packages exist, none deprecated, all at least 7 days old"
+        "detail": "75 packages exist, none deprecated, all at least 7 days old"
       },
       {
         "check": "Runtime",
@@ -666,7 +682,7 @@
       {
         "check": "Vulnerabilities",
         "ok": true,
-        "detail": "0 high or critical open, 0 lower open, 3 accepted with a reason"
+        "detail": "0 high or critical open, 0 lower open, 1 accepted with a reason"
       },
       {
         "check": "Production builds",

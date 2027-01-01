@@ -297,16 +297,20 @@ app.listen(Number(process.env.PORT), '127.0.0.1')
   'worker/tsconfig.json': nodeTs,
   'worker/src/main.ts': `import http from 'node:http'
 import { Queue } from 'bullmq'
+import { strict } from 'chrono-node'
 import { selectOne } from 'css-select'
 import { textContent } from 'domutils'
 import { parseDocument } from 'htmlparser2'
 import { Redis } from 'ioredis'
 import { pino } from 'pino'
+import PostalMime from 'postal-mime'
 import { Resend } from 'resend'
 import { z } from 'zod'
 const match = selectOne('p.name', parseDocument('<div><p class="name">verify-ok</p></div>'))
 const text = match ? textContent(match) : 'missing'
-const loaded = [Queue, Redis, pino, Resend, z].every(Boolean)
+const mail = await PostalMime.parse('Subject: =?utf-8?q?8_January?=\\r\\n\\r\\nHello')
+const day = strict.parseDate(mail.subject ?? '', new Date(2027, 0, 4))?.getDate()
+const loaded = [Queue, Redis, pino, Resend, z, day === 8].every(Boolean)
 http.createServer((_req, res) => res.end(loaded ? text : 'missing')).listen(Number(process.env.PORT), '127.0.0.1')
 `,
 }
