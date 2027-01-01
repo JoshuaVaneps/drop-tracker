@@ -21,7 +21,13 @@ describe('S04 the fake inbox', () => {
     inbox.add(mail)
     inbox.loseHistory()
     expect(await inbox.listSince('1')).toEqual({ status: 'position-lost' })
-    expect((await inbox.listSince()).status).toBe('ok')
+    const again = await inbox.listSince()
+    if (again.status !== 'ok') throw new Error('lost')
+    expect(again.mails).toHaveLength(1)
+    // The new position works, and gives only what came after it.
+    expect(await inbox.listSince(again.position)).toMatchObject({ status: 'ok', mails: [] })
+    inbox.add(mail)
+    expect(await inbox.listSince(again.position)).toMatchObject({ mails: [{ id: 'mail-2' }] })
   })
 
   test('can refuse access', async () => {

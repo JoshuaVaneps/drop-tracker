@@ -7,6 +7,8 @@ import { MAX_LINE, visibleText } from './html.js'
 /** A mail as a person would read it. */
 export interface Message {
   subject: string
+  /** What is known of the person it was sent to, so that it can be kept out of what is stored. */
+  readerNames: readonly string[]
   /** Names of the headers, in lower case. */
   headers: ReadonlySet<string>
   lines: readonly string[]
@@ -39,6 +41,11 @@ export async function readMessage(raw: Uint8Array): Promise<Result<Message>> {
   } catch {
     return refuse('is not built like a mail, or has too many parts')
   }
+  // A signature may cover only one of two, and programs differ in which they show.
+  const keys = email.headers.map(({ key }) => key)
+  if (['subject', 'from', 'content-type'].some((name) => keys.filter((key) => key === name).length > 1)) {
+    return refuse('has a header twice that may be there once')
+  }
   const text = email.text ?? ''
   const html = visibleText(email.html ?? '')
   if (!html.ok) return html
@@ -47,9 +54,15 @@ export async function readMessage(raw: Uint8Array): Promise<Result<Message>> {
   if (!subject && lines.length === 0) return refuse('has nothing to read')
   return accept({
     subject,
-    headers: new Set(email.headers.map(({ key }) => key)),
+    headers: new Set(keys),
+    readerNames: (email.to ?? [])
+      .flatMap(({ name, address }) => [name, address?.split('@')[0] ?? ''])
+      .filter(Boolean),
     lines,
     // The text version often has the real address where the HTML has only a tracking one.
-    links: [...(text.match(LINK) ?? []), ...html.value.links],
+    links: [
+      ...(text.match(LINK) ?? []).map((link) => link.replace(/[.,;:!?]{1,5}$/, '')),
+      ...html.value.links,
+    ],
   })
 }

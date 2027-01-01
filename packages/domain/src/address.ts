@@ -58,6 +58,13 @@ const sameEscapes = (path: string): string =>
     return /[\w.~-]/.test(character) ? character : escape.toUpperCase()
   })
 
+/** A loop, because `/\/+$/` takes minutes on a long row of slashes that something follows. */
+function withoutLastSlashes(path: string): string {
+  let end = path.length
+  while (path[end - 1] === '/') end--
+  return path.slice(0, end)
+}
+
 /**
  * One address for one thing. Query parameters are dropped unless the retailer's reader says they matter: links in emails
  * carry codes that identify the person, and no list of such codes would ever be complete.
@@ -73,6 +80,6 @@ export function canonicalAddress(text: string, { hosts, keep = [] }: AddressRule
     .map(([name, value]) => `${encodeURIComponent(name)}=${encodeURIComponent(value)}`)
     .sort()
     .join('&')
-  const path = sameEscapes(url.pathname).replace(/\/+$/, '')
+  const path = withoutLastSlashes(sameEscapes(url.pathname))
   return written(new URL(`${url.origin}${path}${query ? `?${query}` : ''}`))
 }

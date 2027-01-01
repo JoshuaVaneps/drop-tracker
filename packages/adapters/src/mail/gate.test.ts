@@ -104,3 +104,15 @@ describe('SEC-1 only a proven sender is believed', () => {
     expect(verdict(result(`mx.google.com; ${PASS}`), FROM, FROM)).toBe('not from a recorded sender')
   })
 })
+
+test.each([
+  'dkim=pass header.i=x@shop.example header.q=y@evil.example header.s=s',
+  'dkim=pass header.i=a@b@c header.i=@shop.example',
+  'dkim=pass header.i=@evil.example header.d=shop.example header.s=s',
+])('SEC-1 a signature result that is not in the form Gmail writes is not believed: %s', (result) => {
+  const headers = [
+    { name: 'Authentication-Results', value: `mx.google.com; ${result}` },
+    { name: 'From', value: ['news', 'shop.example'].join('@') },
+  ]
+  expect(checkSender(headers, [{ from: 'shop.example', signedBy: ['shop.example'] }]).ok).toBe(false)
+})

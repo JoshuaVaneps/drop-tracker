@@ -13,8 +13,14 @@ describe('SCN-40 a time with a zone is exact, and a day stays a day', () => {
     ['Dropping tomorrow at noon EST', '2027-01-05T17:00:00.000Z'],
     // Summer time: 10 in New York is 14 UTC, not 15.
     ['Drops July 9 at 10am ET', '2027-07-09T14:00:00.000Z'],
+    ['Drops July 9 at 10am EST', '2027-07-09T14:00:00.000Z'],
+    ['Drops Jan. 8 at 10am ET', '2027-01-08T15:00:00.000Z'],
+    ['Drops Friday @ 10AM ET', '2027-01-08T15:00:00.000Z'],
+    ['Launching January 8 | 10AM ET', '2027-01-08T15:00:00.000Z'],
+    ['Launching January 8 at 12am ET', '2027-01-08T05:00:00.000Z'],
+    ['Drops Friday at 10am ET with free shipping', '2027-01-08T15:00:00.000Z'],
     [
-      'Offer is valid from 12/31/26 at 9:00 AM Pacific Time ("PT") through 01/07/27 at 11:59 PM PT',
+      'The offer begins 12/31/26 at 9:00 AM Pacific Time ("PT") and ends 01/07/27 at 11:59 PM PT',
       '2026-12-31T17:00:00.000Z',
     ],
   ])('%s', (text, at) => {
@@ -32,6 +38,9 @@ describe('SCN-40 a time with a zone is exact, and a day stays a day', () => {
     ['Available January 8, 2027 until January 10', '2027-01-08'],
     // Three countries call their time IST.
     ['Drops Friday at 10am IST', '2027-01-08'],
+    // Midnight is either end of Friday.
+    ['Drops Friday at midnight ET', '2027-01-08'],
+    ['Drops Friday at 12am ET', '2027-01-08'],
   ])('%s', (text, on) => {
     expect(read(text)).toMatchObject({ precision: 'day', on })
   })
@@ -50,6 +59,14 @@ describe('SCN-39 words that could mean two dates give "unknown"', () => {
     ['"next Friday"', 'Dropping next Friday'],
     ['two different days', 'Drops January 8 in stores. Available January 15 online'],
     ['a named day', 'Coming Black Friday'],
+    ['the end of tonight', 'Dropping tonight at midnight ET'],
+    ['the end of tonight, in numbers', 'Drops tonight at 12am ET'],
+    ['the end of another night', 'Launching Thursday night at midnight ET'],
+    ['a weekday with the day of the month', 'Coming Friday the 15th at 10am ET'],
+    ['the same with a comma', 'Drops this Friday, the 15th'],
+    ['a weekday with a date in dots', 'Drops Friday 1.15 at 10am ET'],
+    ['every Friday', 'Drops every Friday at 10am ET'],
+    ['one Friday of a month', 'Launches the first Friday of February'],
     ['a date that was more likely last year', 'Launched, and available since December 20'],
   ])('%s', (_, text) => {
     const release = read(text)
@@ -87,6 +104,9 @@ describe('SCN-39 words that could mean two dates give "unknown"', () => {
     'Available now at 10am ET prices',
     'Available in 3 sizes',
     'Available for returns within 90 days',
+    'Order now, arrives by January 12',
+    'Drop off your return by January 31',
+    'Available for pickup January 9',
     'Coming back in 3 weeks',
     'Nothing about a date',
     'We met on January 8',

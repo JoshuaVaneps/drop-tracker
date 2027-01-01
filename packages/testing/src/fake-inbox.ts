@@ -2,6 +2,7 @@
 
 export interface FakeMail {
   from: string
+  to?: string
   subject: string
   html?: string
   text?: string
@@ -54,7 +55,7 @@ export function buildMail(mail: FakeMail, id = 'mail-1'): StoredMail {
   const headers = [
     ...(result === null ? [] : [{ name: 'Authentication-Results', value: result }]),
     { name: 'From', value: `Example Sender <${mail.from}>` },
-    { name: 'To', value: 'reader@inbox.example' },
+    { name: 'To', value: mail.to ?? 'reader@inbox.example' },
     { name: 'Subject', value: `=?utf-8?B?${Buffer.from(mail.subject).toString('base64')}?=` },
     { name: 'MIME-Version', value: '1.0' },
     ...Object.entries(mail.headers ?? {}).map(([name, value]) => ({ name, value })),
@@ -93,6 +94,8 @@ export function createFakeInbox(): FakeInbox {
   const mails: StoredMail[] = []
   const opened: string[] = []
   let oldest = 0
+  // Positions go on counting after a loss, so that a new one is never taken for a forgotten one.
+  let lost = 0
   let refused: Error | undefined
 
   return {
@@ -103,7 +106,8 @@ export function createFakeInbox(): FakeInbox {
       return id
     },
     loseHistory() {
-      oldest = mails.length + 1
+      lost++
+      oldest = mails.length + lost
     },
     refuseAccess(error) {
       refused = error
@@ -112,7 +116,11 @@ export function createFakeInbox(): FakeInbox {
       if (refused) return Promise.reject(refused)
       const from = position === undefined ? 0 : Number(position)
       if (position !== undefined && from < oldest) return Promise.resolve({ status: 'position-lost' })
-      return Promise.resolve({ status: 'ok', mails: mails.slice(from), position: String(mails.length) })
+      return Promise.resolve({
+        status: 'ok',
+        mails: mails.slice(Math.max(0, from - lost)),
+        position: String(mails.length + lost),
+      })
     },
     open(id) {
       if (refused) return Promise.reject(refused)
@@ -149,7 +157,7 @@ export function buildRetailerMail({
 <table><tr><td style="font-size:0"><a href="${track(0)}"><img src="https://img.mailer.example/logo.png" alt="Example logo"></a></td></tr>
 ${lines.map((line, i) => `<tr><td style="font-size:0"><p style="font-size:16px">${line}</p><a href="${track(i + 1)}"></a></td></tr>`).join('\n')}
 ${pictures.map((alt) => `<tr><td><a href="${track(99)}"><img src="https://img.mailer.example/p.png" alt="${alt}"></a></td></tr>`).join('\n')}
-<tr><td>You are receiving this email because you signed up. <a href="${track(100)}">Unsubscribe</a></td></tr>
+<tr><td>You received this because you joined our list. <a href="${track(100)}">Unsubscribe</a></td></tr>
 <tr><td>${finePrint}</td></tr></table><img src="https://open.mailer.example/o.gif" width="1" height="1"></body></html>`
   const text = [
     ...lines,

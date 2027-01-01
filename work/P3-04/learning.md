@@ -19,8 +19,14 @@ Gmail until P4-06. The package's README shows each step and its file.
 - **Hidden text is removed.** Emails carry text a person never sees, for previews and for filters. Someone could hide an announcement there.
 - **Links are never opened.** Many lead through a tracking page. Opening one tells the sender that you read the mail, and can even
   act for you, such as unsubscribing. We use only links that already name a page on the retailer's own site.
-- **Something unknown is reported.** A mail that we cannot place becomes "unreadable", not silence. Otherwise a new layout would look
-  the same as a quiet week.
+- **Something unknown is reported.** A mail that gives nothing gets a warning, and so does one we call personal although its subject
+  reads like news. Otherwise a mistake would look the same as a quiet week.
+- **The reader's name stays out.** Retailers write "Ada's exclusive drop". The name is removed when the mail or our private settings
+  tell us what it is.
+- **Long input must not take long.** One pattern, `/\/+$/`, needed minutes for a link of a million slashes, and the whole program waits
+  meanwhile. A plain loop does the same work at once.
+- **Two independent reviews found what our tests did not.** They tried ordinary wording, such as "40% off your entire order", which we
+  had thrown away as a message about an order.
 
 ## 3. What alternatives exist?
 
@@ -41,7 +47,7 @@ Gmail until P4-06. The package's README shows each step and its file.
 ## 5. How would I troubleshoot it?
 
 `readMail` always gives a reason. "Ignored" means the sender check: look at the From line and the first `Authentication-Results` header.
-"Unreadable" means the layout: save the mail in `private/mail/` and run `node packages/adapters/scripts/read-samples.mjs`.
+"Read" with a warning, or "unreadable", means the layout: save the mail in `private/mail/` and run `node packages/adapters/scripts/read-samples.mjs`.
 
 **Cause a failure on purpose.** In `packages/adapters/src/mail/dates.ts`, change `['ET', 'PT']` to `['ET']`. Think of a moment when
 "today" is two different days in America, then run `pnpm exec vitest run --project node packages/adapters`. Undo it with

@@ -12,7 +12,7 @@ const BEGINS =
   /\b(?:drop(?:s|ping)?|launch(?:es|ing)?|land(?:s|ing)?|available|(?:go(?:es|ing)?|is) live|arriv(?:es?|ing)|releas(?:es?|ing)|starts?|starting|begins?|kicks? off|opens?|coming|back|valid|from)\b/i
 const ENDS = /\b(?:through|thru|until|till|ends?|ending|expires?|last chance)\b.*$/i
 const VAGUE =
-  /\b(?:(?:coming|dropping|launching|back) soon|this weekend|next week|later this (?:week|month|year)|just (?:landed|dropped|launched)|(?:out|available|live) now|now (?:live|available))\b/i
+  /\b(?:(?:coming|dropping|launching|back) soon|this weekend|next week|later this (?:week|month|year)|just (?:landed|dropped|launched)|(?:(?<!check )out|available|live) now|now (?:live|available))\b/i
 const RELATIVE = /\b(?:today|tonight|tomorrow)\b/i
 const WEEKDAY = /\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b/i
 const NAMED_DAY = /\b(?:black|cyber|good|super)\s*$/i
@@ -20,6 +20,8 @@ const ZONE = /\b(?:[ECMP][SD]?T|UTC|GMT)\b/
 /** "Within 90 days" and "in 3 weeks" are mostly about returns and delivery. */
 const DURATION = /\b(?:minutes?|hours?|days?|weeks?|months?|years?)\b/i
 const DAY_MS = 86_400_000
+/** Each one takes time to read, and no real mail has nearly as many about a release. */
+const MAX_SENTENCES = 40
 /** A date without a year further ahead than this was more likely in the past. */
 const MAX_AHEAD_MS = 200 * DAY_MS
 
@@ -32,6 +34,35 @@ const tidy = (text: string): string =>
   cleanText(text)
     .replace(/\b([ap])\.m\.?/gi, '$1m')
     .replace(ZONE_NAMES, (_, zone: string) => `${zone.charAt(0).toUpperCase()}T`)
+    // Retailers write "EST" all year and mean the time in New York. Arizona really has MST all year.
+    .replace(/\b([ECP])[SD]T\b/g, '$1T')
+    .replace(/\s*(?:@|\|(?=\s*\d{1,2}(?::\d\d)?\s*[ap]m\b))\s*(?=\d)/gi, ' at ')
+
+const ABBREVIATION =
+  /\b(?:jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|mon|tues?|wed|thurs?|fri|sat|sun|no|vol)\.$/i
+
+/** The sentences of a line, where the dot of "Jan. 8" ends none. */
+export function sentencesOf(line: string): string[] {
+  const sentences: string[] = []
+  for (const part of tidy(line).split(/(?<=[.!?|])\s+/)) {
+    const last = sentences.at(-1)
+    if (last !== undefined && ABBREVIATION.test(last)) sentences[sentences.length - 1] = `${last} ${part}`
+    else sentences.push(part)
+  }
+  return sentences
+}
+
+const RELEASES = /\b(?:drop(?:s|ping)|launch(?:es|ing)?|lands|landing|releas(?:es|ing)|go(?:es|ing)? live)\b/i
+/** When a parcel arrives or must go back. "Drops Friday, with free shipping" is still a release. */
+const LOGISTICS =
+  /\b(?:returns?|refunds?|shipping|ships|shipped|deliver\w*|pick-? ?up|order (?:now|by|before|today))\b|\bby (?:\d|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun))/i
+
+const AT_NIGHT = /\b(?:tonight|night)\b/i
+const MIDNIGHT = /\bmidnight\b/i
+const TWELVE = /\b12(?::00)? ?am\b/i
+/** "Friday the 15th", "Friday 1.15", "the first Friday of": more than a weekday, and chrono-node reads only the weekday. */
+const MORE_AFTER = /^[,\s]*(?:(?:the )?\d{1,2}(?:st|nd|rd|th)\b|\d{1,2}[./-]\d|(?:of|in|after|before)\b)/i
+const MORE_BEFORE = /\b(?:first|second|third|fourth|last|every|each|\d{1,2}(?:st|nd|rd|th)),?\s*$/i
 
 const utcDay = (year: number, month: number, day: number): number => Date.UTC(year, month - 1, day)
 
@@ -59,11 +90,19 @@ function certain(result: ParsedResult, text: string, arrived: Date, arrivalDay: 
     if (!start.isCertain('year') && Math.abs(time - arrived.getTime()) > MAX_AHEAD_MS) return undefined
   } else {
     if (!WEEKDAY.test(result.text) || /\b(?:next|last)\b/i.test(result.text)) return undefined
-    if (NAMED_DAY.test(text.slice(0, result.index))) return undefined
+    const before = text.slice(0, result.index)
+    const after = text.slice(result.index + result.text.length)
+    if (NAMED_DAY.test(before) || MORE_BEFORE.test(before) || MORE_AFTER.test(after)) return undefined
+    if (/\b\d{1,2}\.\d{1,2}\b/.test(result.text)) return undefined
     // "Friday", on a Friday, is today or next week.
     if (time - arrivalDay < DAY_MS || time - arrivalDay >= 7 * DAY_MS) return undefined
   }
-  const exact = start.isCertain('hour') && start.isCertain('timezoneOffset') && ZONE.test(result.text)
+  // "Friday at midnight" can be either end of Friday, and "tonight at midnight" is tomorrow.
+  const midnight = MIDNIGHT.test(text) || TWELVE.test(text)
+  if (midnight && AT_NIGHT.test(text)) return undefined
+  const whichEnd = midnight && (MIDNIGHT.test(text) || !start.isCertain('day'))
+  const exact =
+    !whichEnd && start.isCertain('hour') && start.isCertain('timezoneOffset') && ZONE.test(result.text)
   return {
     day: new Date(time).toISOString().slice(0, 10),
     at: exact ? start.date().toISOString() : undefined,
@@ -102,8 +141,9 @@ function readSentence(sentence: string, arrived: Date): Reading {
 
 export function releaseFrom(lines: readonly string[], arrived: Date): Release {
   const sentences = lines
-    .flatMap((line) => tidy(line).split(/(?<=[.!?|])\s+/))
-    .filter((sentence) => BEGINS.test(sentence))
+    .flatMap(sentencesOf)
+    .filter((sentence) => BEGINS.test(sentence) && (RELEASES.test(sentence) || !LOGISTICS.test(sentence)))
+    .slice(0, MAX_SENTENCES)
   const readings = sentences.map((sentence) => readSentence(sentence, arrived))
   const found = readings.flatMap((reading) => (reading.kind === 'found' ? [reading.found] : []))
   const doubt = readings.flatMap((reading) => (reading.kind === 'doubt' ? [reading.words] : []))

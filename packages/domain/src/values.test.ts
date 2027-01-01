@@ -239,3 +239,11 @@ describe('FE-01 text and names', () => {
     expect(comparable).not.toContain('')
   })
 })
+
+test('ARCH-3 a very long address is refused quickly', () => {
+  const started = performance.now()
+  const long = `https://shop.example${'/'.repeat(1_900_000)}x`
+  expect(canonicalAddress(long, { hosts: ['shop.example'] })).toMatchObject({ ok: false, reason: /longer/ })
+  expect(httpsUrlSchema.safeParse(long).success).toBe(false)
+  expect(performance.now() - started).toBeLessThan(500)
+})

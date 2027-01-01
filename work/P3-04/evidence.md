@@ -29,17 +29,27 @@ Twelve emails, six from each retailer, read on 2027-01-01. They stay out of the 
 
 Only the two that came through Gmail can prove the sender check, and both passed it. The other ten came from another mail service.
 
-38 protections were also broken on purpose, one at a time. Three breaks went unnoticed at first, because another guard happened to catch
-the same example. Each got a test that only it can satisfy, and now every break makes a test fail.
+70 protections were also broken on purpose, one at a time, and every break makes a test fail. Breaks that went unnoticed at first got
+a test that only that protection can satisfy, or showed that the protection was not needed.
+
+Two independent reviews then tried real wording and hostile mail. Neither found a way for a stranger to pass the sender check. They did
+find, among others: a flat 50% sale read as "up to 50%" in one real sample, because of a menu entry; sale mails thrown away as messages
+about an order; "midnight" read as noon; a link that stopped the program for minutes; and codes or names that could identify the reader.
+Each is fixed, with a test.
 
 ## What P3-05 needs to know
 
+- When only the reader's name would be left, the name is "New drop" or "Restock". Two of those are not the same release.
 - A sale is often called only "50% off". That name comes back with every sale, so the same name means the same sale only for a limited time.
 - The database has no columns yet for a sale's terms or for the page an announcement links to.
 - One email can give two announcements.
 
 ## What this does not show
 
+- A real drop or sale through the whole path. The two samples that came through Gmail were personal offers. P4-06 shows it.
+- That Gmail always puts its own result first. P4-06 must check this on the real inbox before anything is trusted.
+- Hidden text that only a `<style>` block hides, or that has the color of its background. Only the retailer itself could send it.
+- A reader's name that neither the mail nor our settings tell us.
 - Reading the real inbox. That is P4-06.
 - Alerts only above 30% off. The reader records the percentage; the rule comes in P4-03.
 - That the next layout will be understood. It shows that an unknown one is reported.

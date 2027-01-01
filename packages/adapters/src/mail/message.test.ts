@@ -121,3 +121,45 @@ describe('ARCH-3 a mail built to do harm ends quickly, with a reason', () => {
     expect(await read({ rawBody })).toMatchObject({ ok: true, value: { subject: 'Hello', lines: ['Outer'] } })
   })
 })
+
+test.each([
+  'height:0;overflow:hidden',
+  'max-height:0em',
+  'font:0/0 a',
+  'font-size:.1px',
+  'transform:scale(0)',
+  'opacity:.0',
+  'opacity:0%',
+  'color:transparent',
+  'left:-9999px',
+  'text-indent:-9999px',
+  'visibility:collapse',
+  '/*a*/display:none',
+  'display:/**/none !important',
+])('ARCH-3 text hidden with "%s" is not read', (style) => {
+  expect(visibleText(`<div style="${style}">Secret</div><p>Seen</p>`)).toMatchObject({
+    value: { lines: ['Seen'] },
+  })
+})
+
+test.each(['dialog', 'iframe', 'datalist'])('ARCH-3 what is inside <%s> is not read', (name) => {
+  expect(visibleText(`<${name}><p>Secret</p></${name}><p>Seen</p>`)).toMatchObject({
+    value: { lines: ['Seen'] },
+  })
+})
+
+test.each([
+  'opacity:0.9',
+  'height:0',
+  'font-size:10px',
+  'font:bold 12px/1 a',
+  'left:-5px',
+  'max-height:100px',
+])('FE-01 text with "%s" is read', (style) => {
+  expect(visibleText(`<div style="${style}">Seen</div>`)).toMatchObject({ value: { lines: ['Seen'] } })
+})
+
+test('SEC-1 a mail with two subjects is refused', async () => {
+  const mail = 'Subject: One\r\nSubject: Two\r\nContent-Type: text/plain\r\n\r\nHello'
+  expect(await readMessage(new TextEncoder().encode(mail))).toMatchObject({ ok: false, reason: /twice/ })
+})

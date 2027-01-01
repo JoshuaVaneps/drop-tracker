@@ -9,9 +9,9 @@ export interface Sender {
 }
 
 const SERVER = /^\s*mx\.google\.com\s*;\s*/
-// One signature result as Gmail writes it. Anything else, such as a quote in an odd place, does not match.
+// One signature result exactly as Gmail writes it: who signed, with which key, and the start of the signature, each once.
 const SIGNATURE =
-  /dkim=(?<verdict>\w+)(?:\s+\([^()"]*\))?(?<details>(?:\s+header\.\w+=(?:"[\w+/=]*"|[^\s";()]+))*)\s*(?:;\s*|$)/y
+  /dkim=(?<verdict>\w+)(?:\s+\([^()"]*\))?(?:\s+header\.[id]=(?:[^\s@";()]*@)?(?<signer>[a-z\d.-]+))?(?:\s+header\.s=(?:"[\w.+/=-]*"|[^\s";()]+))?(?:\s+header\.b=(?:"[\w+/=]*"|[^\s";()]+))?\s*(?:;\s*|$)/iy
 
 const valuesOf = (headers: readonly MailHeader[], name: string): string[] =>
   headers.filter((header) => header.name.toLowerCase() === name).map(({ value }) => value)
@@ -33,10 +33,9 @@ function signersIn(result: string): Result<readonly string[]> {
   let at = server[0].length
   while (result.startsWith('dkim=', at)) {
     SIGNATURE.lastIndex = at
-    const { verdict, details = '' } = SIGNATURE.exec(result)?.groups ?? {}
+    const { verdict, signer } = SIGNATURE.exec(result)?.groups ?? {}
     if (verdict === undefined) return refuse('has a signature result we cannot read')
     at = SIGNATURE.lastIndex
-    const signer = /\sheader\.[id]=(?:[^\s@]*@)?([a-z\d.-]+)(?=\s|$)/i.exec(details)?.[1]
     if (verdict === 'pass' && signer) signers.push(signer.toLowerCase())
   }
   return accept(signers)
