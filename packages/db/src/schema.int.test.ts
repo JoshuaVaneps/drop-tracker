@@ -34,13 +34,39 @@ describe('BE-01 migrations', () => {
   })
 
   test('create the partial indexes that Prisma cannot describe', async () => {
-    const rows = await prisma.$queryRaw<{ indexname: string }[]>`
-      select indexname from pg_indexes where schemaname = 'public' and indexdef like '% WHERE %' order by 1`
-    expect(rows.map((r) => r.indexname)).toEqual([
-      'monitors_due_idx',
-      'notification_deliveries_due_idx',
-      'test_delivery_requests_due_idx',
-    ])
+    const rows = await prisma.$queryRaw<{ name: string; rule: string }[]>`
+      select indexname as name, split_part(indexdef, ' USING btree ', 2) as rule
+      from pg_indexes where schemaname = 'public' and indexdef like '% WHERE %'`
+    expect(Object.fromEntries(rows.map((r) => [r.name, r.rule]))).toEqual({
+      monitors_due_idx: '(next_due_at) WHERE enabled',
+      notification_deliveries_due_idx: `(next_attempt_at) WHERE (state = 'PENDING'::"DeliveryState")`,
+      test_delivery_requests_due_idx: `(created_at) WHERE (state = 'PENDING'::"DeliveryState")`,
+    })
+  })
+
+  test('create exactly these checks, which the drift check cannot see', async () => {
+    const rows = await prisma.$queryRaw<{ name: string; rule: string }[]>`
+      select conname as name, pg_get_constraintdef(oid) as rule
+      from pg_constraint where contype = 'c' and connamespace = 'public'::regnamespace`
+    const lease = 'CHECK (((lease_token IS NULL) = (lease_until IS NULL)))'
+    expect(Object.fromEntries(rows.map((r) => [r.name, r.rule.replace(/\s+/g, ' ')]))).toEqual({
+      events_subject_check:
+        `CHECK ( CASE type WHEN 'NEW_COLORWAY'::"EventType" THEN (colorway_id IS NOT NULL) ` +
+        `WHEN 'RESTOCK'::"EventType" THEN (variant_id IS NOT NULL) ELSE true END)`,
+      monitors_interval_check: 'CHECK ((interval_seconds >= 60))',
+      monitors_lease_check: lease,
+      notification_attempts_number_check: 'CHECK ((attempt_no >= 1))',
+      notification_deliveries_attempts_check: 'CHECK ((attempt_count >= 0))',
+      notification_deliveries_lease_check: lease,
+      sources_interval_check: 'CHECK ((min_interval_seconds >= 60))',
+      test_delivery_requests_lease_check: lease,
+      variants_currency_check: "CHECK ((currency ~ '^[A-Z]{3}$'::text))",
+      variants_price_check: 'CHECK (((price_minor >= 0) AND ((price_minor IS NULL) = (currency IS NULL))))',
+      variants_revision_check: 'CHECK ((availability_revision >= 0))',
+      watch_rules_event_types_check: 'CHECK (((event_types IS NOT NULL) AND (cardinality(event_types) > 0)))',
+      watch_rules_filters_check:
+        'CHECK (((categories IS NOT NULL) AND (sizes IS NOT NULL) AND (colors IS NOT NULL)))',
+    })
   })
 })
 
@@ -208,9 +234,9 @@ describe('BE-01 column types', () => {
     ]
     expect(typesOf(/_minor$/)).toEqual(['integer'])
     expect(typesOf(/(_at|_until)$/)).toEqual(['timestamp with time zone'])
-    expect(columns.filter((c) => /^(date|timestamp without|time |real|double|money)/.test(c.type))).toEqual(
-      [],
-    )
+    expect(
+      columns.filter((c) => /^(date|timestamp without|time |real|double|numeric|money)/.test(c.type)),
+    ).toEqual([])
   })
 
   test('deleting a person removes what is theirs and nothing else', async () => {
