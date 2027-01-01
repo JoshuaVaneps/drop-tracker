@@ -1,10 +1,14 @@
 import express from 'express'
 import type { ErrorRequestHandler, Express } from 'express'
-import type { Database } from '@drop-tracker/db'
-import type { Status } from '@drop-tracker/domain'
+import type { Actor, Database, OwnProfile } from '@drop-tracker/db'
+import type { Me, Status } from '@drop-tracker/domain'
+import { callerOf, requireRole } from './auth.js'
+import type { VerifyToken } from './tokens.js'
 
 export interface Dependencies {
   database: Pick<Database, 'isUp'>
+  verifyToken: VerifyToken
+  ownProfile: (actor: Actor) => Promise<OwnProfile>
 }
 
 const onError: ErrorRequestHandler = (_error, _req, res, next) => {
@@ -17,7 +21,7 @@ const onError: ErrorRequestHandler = (_error, _req, res, next) => {
 }
 
 /** Builds the API without starting it, so a test can hand it fakes. */
-export function createApp({ database }: Dependencies): Express {
+export function createApp({ database, verifyToken, ownProfile }: Dependencies): Express {
   const app = express()
   app.disable('x-powered-by')
 
@@ -33,6 +37,13 @@ export function createApp({ database }: Dependencies): Express {
   app.get('/api/v1/status', async (_req, res) => {
     const body: Status = { service: 'api', database: (await database.isUp()) ? 'up' : 'down' }
     res.set('cache-control', 'no-store').json(body)
+  })
+
+  app.get('/api/v1/me', requireRole(verifyToken, 'USER', 'OPERATOR'), async (_req, res) => {
+    const { actor, roles } = callerOf(res)
+    const { id, timezone } = await ownProfile(actor)
+    const body: Me = { id, timezone, roles: [...roles] }
+    res.json(body)
   })
 
   app.use((_req, res) => {

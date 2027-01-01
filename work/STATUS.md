@@ -4,13 +4,14 @@ A snapshot, rewritten at each handoff. History is in git.
 
 **Now:** P2, data and identity.
 
-| Item                               | State                                                                                 |
-| ---------------------------------- | ------------------------------------------------------------------------------------- |
-| P1                                 | Built and merged. Open until Joshua writes "In my own words" and takes the assessment |
-| P2-01 schema and migrations        | Built, on `feat/P2-01-schema`                                                         |
-| P2-02 roles and row-level security | Built, on `feat/P2-02-row-security`, which sits on top of P2-01                       |
+| Item                                | State                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------- |
+| P1                                  | Built and merged. Open until Joshua writes "In my own words" and takes the assessment |
+| P2-01 schema and migrations         | Built, on `feat/P2-01-schema`                                                         |
+| P2-02 roles and row-level security  | Built, on `feat/P2-02-row-security`, which sits on top of P2-01                       |
+| P2-03 test sign-in and token checks | Built, on `feat/P2-03-token-checks`, which sits on top of P2-02                       |
 
-**Next:** P2-03, the test sign-in issuer and token checks. The brief is `work/P2-03/brief.md`.
+**Next:** merge P2-01, P2-02 and P2-03 in that order, then P3-01. The brief is `work/P3-01/brief.md`.
 
 **Waiting for Joshua**
 

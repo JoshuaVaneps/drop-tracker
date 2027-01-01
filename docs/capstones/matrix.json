@@ -215,15 +215,15 @@
       "id": "BE-01.4",
       "capstone": "BE-01",
       "criterion": "Access tokens verified, with expired, altered and wrong-group tokens refused",
-      "phase": "P5",
-      "status": "planned"
+      "phase": "P2-03",
+      "status": "in-progress"
     },
     {
       "id": "BE-01.5",
       "capstone": "BE-01",
       "criterion": "Roles enforced, and changes to another user refused",
       "phase": "P5",
-      "status": "planned"
+      "status": "in-progress"
     },
     {
       "id": "BE-01.6",
