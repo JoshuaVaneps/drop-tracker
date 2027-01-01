@@ -4,7 +4,7 @@ import { createHealthServer } from './health.js'
 import { connectQueue } from './queue.js'
 
 const config = loadWorkerConfig(process.env)
-const database = createDatabase(config.DATABASE_URL)
+const database = createDatabase(config.WORKER_DATABASE_URL)
 const queue = connectQueue(config.QUEUE_REDIS_URL)
 const server = createHealthServer([() => database.isUp(), () => queue.isUp()])
 server.listen(config.WORKER_PORT, config.HOST, () => {

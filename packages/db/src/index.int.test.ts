@@ -5,8 +5,8 @@ import { expect, test } from 'vitest'
 import { createDatabase } from './index.js'
 
 test('P1-01 the database answers when it is running', async () => {
-  const url = process.env.DATABASE_URL
-  if (!url) throw new Error('Run pnpm test:integration, which sets DATABASE_URL.')
+  const url = process.env.API_DATABASE_URL
+  if (!url) throw new Error('Run pnpm test:integration, which sets API_DATABASE_URL.')
   const database = createDatabase(url)
   expect(await database.isUp()).toBe(true)
   await database.close()
@@ -45,7 +45,7 @@ test.each([
 })
 
 test('P1-01 the answer follows the database down and up again', async () => {
-  const real = new URL(process.env.DATABASE_URL ?? '')
+  const real = new URL(process.env.API_DATABASE_URL ?? '')
   const sockets: Socket[] = []
   let reachable = false
   // Stands between the client and the real Postgres, so the test can cut the line.

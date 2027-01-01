@@ -40,12 +40,15 @@ function isMainCheckout() {
 export function localEnv() {
   const slot = slotFor(root, isMainCheckout())
   const p = portsFor(slot)
+  const database = (role) => `postgresql://${role}:local-only@127.0.0.1:${p.POSTGRES_PORT}/drop_tracker`
   return Object.fromEntries(
     Object.entries({
       ...p,
       COMPOSE_PROJECT_NAME: slot === 0 ? 'drop-tracker' : `drop-tracker-${slot}`,
-      DATABASE_URL: `postgresql://drop_tracker:local-only@127.0.0.1:${p.POSTGRES_PORT}/drop_tracker`,
-      MIGRATION_DATABASE_URL: `postgresql://drop_tracker:local-only@127.0.0.1:${p.POSTGRES_PORT}/drop_tracker`,
+      // One address per database role, as in the cloud. The owner's is for migrations only.
+      API_DATABASE_URL: database('drop_tracker_api'),
+      WORKER_DATABASE_URL: database('drop_tracker_worker'),
+      MIGRATION_DATABASE_URL: database('drop_tracker'),
       QUEUE_REDIS_URL: `redis://127.0.0.1:${p.VALKEY_PORT}`,
       INTERNAL_API_URL: `http://127.0.0.1:${p.API_PORT}`,
     }).map(([k, v]) => [k, String(v)]),
