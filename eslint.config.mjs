@@ -13,6 +13,7 @@ export default defineConfig(
     'test-results/',
     'playwright-report/',
     'private/',
+    'packages/db/src/generated/',
     '.claude/',
   ]),
   js.configs.recommended,
@@ -26,7 +27,14 @@ export default defineConfig(
   },
   {
     // Tests are left out of the builds, so they are typed by their own project.
-    files: ['*.config.ts', 'tests/**/*.ts', 'apps/{api,worker}/**/*.test.ts', 'packages/**/*.test.ts'],
+    files: [
+      '*.config.ts',
+      'tests/**/*.ts',
+      'apps/{api,worker}/**/*.test.ts',
+      'packages/**/*.test.ts',
+      'packages/db/prisma.config.ts',
+      'packages/db/scripts/*.ts',
+    ],
     languageOptions: { parserOptions: { projectService: false, project: 'tsconfig.tools.json' } },
   },
   {

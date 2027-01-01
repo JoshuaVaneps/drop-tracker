@@ -4,6 +4,8 @@ dist/
 *.tsbuildinfo
 next-env.d.ts
 storybook-static/
+# Made from schema.prisma by every install.
+packages/db/src/generated/
 coverage/
 playwright-report/
 test-results/

@@ -178,7 +178,7 @@
     {
       "id": "SCN-30",
       "behavior": "a rule cannot use another user's notification channel",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P2-02"
     },
     {
