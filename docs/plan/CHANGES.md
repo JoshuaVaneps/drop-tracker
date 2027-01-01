@@ -1,6 +1,6 @@
 # Drop Tracker: changes to the original plan
 
-What differs from Engineering Plan v2.0 (31 December 2026), and why. Changes 20 to 27 are the new scope of 1 January 2027. Where the two disagree, this document wins.
+What differs from Engineering Plan v2.0 (31 December 2026), and why. Changes 20 to 28 are the new scope of 1 January 2027. Where the two disagree, this document wins.
 Everything not listed stands: the product rules, data model, all 12 capstones and the final slide deck.
 
 ## Corrections: the plan would fail as written
@@ -152,6 +152,11 @@ The app says so where it shows an email source, and never calls it live stock. T
 
 **27. Slices and scenarios.** P3 gains P3-04 and P3-05, which come before P3-02 and P3-03. P4 gains P4-05 and P4-06. Scenarios
 SCN-33 to SCN-48 say what correct means for email. Hours are not estimated again until P3 is finished.
+
+**28. One result type for every source (section 7).** The plan's `ScanResult` has a field called `observations`. *Change:* it is
+called `items`, and the same type carries announcements from an email or products from a page. A price must come with its currency.
+An announcement's key is `announcement/<our-id>/<revision>`. *Why:* one shape means one way to check, store and report a reading.
+A key made from the name would take next year's "Summer Sale" for this year's.
 
 ## Considered and kept
 

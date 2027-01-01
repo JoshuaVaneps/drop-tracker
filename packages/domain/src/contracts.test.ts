@@ -41,7 +41,7 @@ describe('FE-01 shared contracts', () => {
 
 test('DATA-2 unknown stock is its own value, and a scan must say whether it is complete', () => {
   expect(availabilitySchema.options).toContain('UNKNOWN')
-  const scan = { observations: [], parserVersion: '1', fetchedAt: '2027-01-01T00:00:00Z', warnings: [] }
+  const scan = { items: [], parserVersion: '1', fetchedAt: '2027-01-01T00:00:00Z', warnings: [] }
   expect(scanResultSchema.safeParse(scan).success).toBe(false)
   expect(scanResultSchema.safeParse({ ...scan, complete: false }).success).toBe(true)
 })

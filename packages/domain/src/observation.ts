@@ -1,34 +1,60 @@
 import { z } from 'zod'
+import { httpsUrlSchema } from './address.js'
 import { availabilitySchema } from './contracts.js'
+import { currencySchema, priceMinorSchema } from './money.js'
+import { readingSchema } from './result.js'
+import { sourceIdSchema, textSchema } from './text.js'
 
 /** What an adapter reports from one page. Shapes come from section 7 of the plan. */
 
-export const observedVariantSchema = z.object({
-  externalVariantId: z.string().min(1),
-  sizeLabel: z.string().optional(),
-  availability: availabilitySchema,
-  priceMinor: z.int().nonnegative().optional(),
-  currency: z.string().length(3).optional(),
-})
+export const observedVariantSchema = z
+  .object({
+    externalVariantId: sourceIdSchema,
+    sizeLabel: textSchema(80).optional(),
+    availability: availabilitySchema,
+    priceMinor: priceMinorSchema.optional(),
+    currency: currencySchema.optional(),
+  })
+  .refine((v) => (v.priceMinor === undefined) === (v.currency === undefined), {
+    path: ['currency'],
+    error: 'a price and its currency come together or not at all',
+  })
 
 export const observationSchema = z.object({
-  externalProductId: z.string().min(1),
-  canonicalUrl: z.url(),
-  name: z.string().min(1),
-  category: z.string().optional(),
-  externalColorId: z.string().optional(),
-  color: z.string().optional(),
-  imageUrl: z.url().optional(),
-  variants: z.array(observedVariantSchema),
+  externalProductId: sourceIdSchema,
+  /** What `canonicalAddress` returned. Only the adapter knows its hosts, so this schema cannot check them. */
+  canonicalUrl: httpsUrlSchema,
+  name: textSchema(300),
+  category: textSchema(80).optional(),
+  externalColorId: sourceIdSchema.optional(),
+  color: textSchema(80).optional(),
+  imageUrl: httpsUrlSchema.optional(),
+  variants: z
+    .array(observedVariantSchema)
+    .refine((all) => new Set(all.map((v) => v.externalVariantId)).size === all.length, {
+      error: 'the same variant is listed twice, so its stock is not certain',
+    }),
 })
 export type Observation = z.infer<typeof observationSchema>
 
-/** `complete: false` means some of the listing is missing, so nothing may be concluded from absence. */
-export const scanResultSchema = z.object({
-  observations: z.array(observationSchema),
-  complete: z.boolean(),
-  parserVersion: z.string().min(1),
-  fetchedAt: z.iso.datetime(),
-  warnings: z.array(z.string()),
-})
+/** A page may list a product twice. If the two disagree about stock, neither can be believed. */
+function agreesWithItself(items: readonly Observation[]): boolean {
+  const seen = new Map<string, string>()
+  return items.every(({ externalProductId, externalColorId, variants }) =>
+    variants.every(({ externalVariantId, availability }) => {
+      const id = JSON.stringify([externalProductId, externalColorId ?? null, externalVariantId])
+      const before = seen.get(id) ?? availability
+      seen.set(id, availability)
+      return before === availability
+    }),
+  )
+}
+
+export const scanResultSchema = readingSchema(observationSchema).refine(
+  ({ items }) => agreesWithItself(items),
+  {
+    path: ['items'],
+    error: 'the same variant has two different stock states, so its stock is not certain',
+  },
+)
 export type ScanResult = z.infer<typeof scanResultSchema>

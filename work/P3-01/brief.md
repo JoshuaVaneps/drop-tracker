@@ -1,6 +1,6 @@
 # P3-01 Typed observations and announcements, normalization and identity
 
-Status: planned
+Status: in-progress
 Capstones: FE-01
 Read: `docs/plan/07-monitoring.md` (adapter interface and normalization), `docs/plan/18-capstones.md` (FE-01),
 `method/adr/0010-announcements-are-not-stock.md`
