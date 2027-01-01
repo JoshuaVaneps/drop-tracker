@@ -2,15 +2,15 @@
 
 The tests are in `packages/domain/src`: `values.test.ts`, `keys.test.ts` and `sources.test.ts`.
 
-| Criterion                                                            | Test or command                                                                                     | Commit  | CI run  |
-| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------- | ------- |
-| No `any`, strict compiler settings                                   | `pnpm typecheck`, `pnpm lint`, rule ARCH-4                                                          | pending | pending |
-| Exported types, interfaces and generics, documented                  | "one result type serves every source"; "the README names everything the package exports"            | pending | pending |
-| Prices convert exactly, including zero- and three-decimal currencies | "a price becomes a whole number of the smallest unit"                                               | pending | pending |
-| One product has one address, on the retailer's own hosts             | "one product has one address"                                                                       | pending | pending |
-| Two different ids never give the same key                            | "two different ids never give the same key", for 24,025 pairs made from separators and encoded text | pending | pending |
-| A release date cannot claim to be more exact than it is              | "a release date says how exact it is, and no more"                                                  | pending | pending |
-| Bad input is refused with a reason a person can act on               | "refuse ..." tables, and "a reason names the field, never repeats the data, and stays short"        | pending | pending |
+| Criterion                                                            | Test or command                                                                                     | Commit  | CI run                                                                            |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------- |
+| No `any`, strict compiler settings                                   | `pnpm typecheck`, `pnpm lint`, rule ARCH-4                                                          | 00d2b1d | [PR 9 run](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53182039648) |
+| Exported types, interfaces and generics, documented                  | "one result type serves every source"; "the README names everything the package exports"            | 00d2b1d | [PR 9 run](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53182039648) |
+| Prices convert exactly, including zero- and three-decimal currencies | "a price becomes a whole number of the smallest unit"                                               | 00d2b1d | [PR 9 run](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53182039648) |
+| One product has one address, on the retailer's own hosts             | "one product has one address"                                                                       | 00d2b1d | [PR 9 run](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53182039648) |
+| Two different ids never give the same key                            | "two different ids never give the same key", for 24,025 pairs made from separators and encoded text | 00d2b1d | [PR 9 run](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53182039648) |
+| A release date cannot claim to be more exact than it is              | "a release date says how exact it is, and no more"                                                  | 00d2b1d | [PR 9 run](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53182039648) |
+| Bad input is refused with a reason a person can act on               | "refuse ..." tables, and "a reason names the field, never repeats the data, and stays short"        | 00d2b1d | [PR 9 run](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53182039648) |
 
 48 protections were also broken on purpose, one at a time, and each break made at least one test fail. They cover the key parts, the
 host, scheme, port and tracking rules, decimals and price limits, text and id limits, invisible characters, the exactness of dates,
