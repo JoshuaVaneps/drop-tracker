@@ -2,7 +2,7 @@
 
 Status: planned
 Capstones: FE-02, FE-03
-Read: `docs/plan/10-frontend.md`, `docs/plan/CHANGES.md` (20 to 29)
+Read: `docs/plan/10-frontend.md`, `docs/plan/CHANGES.md` (20 to 30)
 
 A short brief. Write it in full, split into slices, when this milestone is next.
 

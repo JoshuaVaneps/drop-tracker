@@ -288,6 +288,18 @@
       "behavior": "a website source without a recorded approval cannot be switched on and is never fetched",
       "status": "not-built",
       "workItem": "P3-03"
+    },
+    {
+      "id": "SCN-49",
+      "behavior": "a sale alerts only when it is open to everyone and takes off more than the percentage set in the rule, which starts at 30",
+      "status": "not-built",
+      "workItem": "P4-03"
+    },
+    {
+      "id": "SCN-50",
+      "behavior": "a reminder of a filled cart or a personal discount code creates no announcement",
+      "status": "not-built",
+      "workItem": "P3-04"
     }
   ]
 }

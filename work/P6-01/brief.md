@@ -2,7 +2,7 @@
 
 Status: planned
 Capstones: FE-02
-Read: `docs/plan/10-frontend.md` (routes, status words, accessibility), `docs/plan/CHANGES.md` (20 to 29), the API from P5
+Read: `docs/plan/10-frontend.md` (routes, status words, accessibility), `docs/plan/CHANGES.md` (20 to 30), the API from P5
 
 ## Goal
 
@@ -12,7 +12,19 @@ the API really returns, and before any screen is built.
 ## Needs Joshua first
 
 - A Figma file in Joshua's own account, not an employer's, and the Figma connector signed in to that same account.
-- Two or three apps whose look Joshua likes, and a few words on how this one should feel.
+
+## The look Joshua asked for
+
+Chosen on 2027-01-01, as a feeling to aim for and not as something to copy:
+
+- **Nike:** confident type, strong contrast, the product first.
+- **Apple:** calm, plenty of space, one clear thing to do on each screen.
+- **Late Rally,** the table tennis example in Taste Skill's README: two bold flat colors with an off-white, large slanted
+  lettering, and a friendly drawn character.
+
+They pull in different directions. A starting point: Apple's calm for the lists and settings, Nike's type for names and headings,
+and Late Rally's color and drawing where the app has room for them, such as sign in, empty states and a new drop. No logo, font,
+picture or character of theirs is used.
 
 ## Build
 
