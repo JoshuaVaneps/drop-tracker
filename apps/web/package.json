@@ -1,0 +1,25 @@
+{
+  "name": "@drop-tracker/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../scripts/next.mjs dev",
+    "build": "next build",
+    "start": "node ../../scripts/next.mjs start"
+  },
+  "dependencies": {
+    "@drop-tracker/config": "workspace:*",
+    "@drop-tracker/domain": "workspace:*",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "6.0.3"
+  }
+}

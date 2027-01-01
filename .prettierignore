@@ -1,0 +1,15 @@
+pnpm-lock.yaml
+dist
+.next
+next-env.d.ts
+test-results
+playwright-report
+private
+docs/plan
+docs/dependencies.md
+docs/dependencies.json
+docs/capstones/matrix.md
+.claude/skills
+.claude/agents
+.agents
+.codex/agents

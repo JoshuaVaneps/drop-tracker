@@ -1,0 +1,349 @@
+{
+  "about": "Every rule, once. Hooks show a rule when a covered file is first touched; checks and reviews cite its id. 'bans' are data: a new boundary needs no new code.",
+  "protected": ["method/**", ".claude/**", ".codex/**", ".agents/**", ".githooks/**", ".github/**"],
+  "methodPaths": [
+    "method/**",
+    ".claude/**",
+    ".codex/**",
+    ".agents/**",
+    ".githooks/**",
+    ".github/**",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "scripts/check.mjs",
+    "scripts/verify-deps.mjs"
+  ],
+  "productPaths": ["apps/**", "packages/**", "tests/**", "infra/**", "deploy/**"],
+  "rules": [
+    {
+      "id": "ARCH-1",
+      "title": "Browser code calls only same-origin /api/v1",
+      "enforced": "check",
+      "paths": ["apps/spa/**", "packages/ui/**", "packages/state/**", "apps/web/**"],
+      "why": "The browser must never hold a token, a database address or an internal hostname. One origin also keeps cookies and CSRF checks simple.",
+      "fix": "Call a relative /api/v1/... path. In Next, server-only code reaches Express through INTERNAL_API_URL.",
+      "do": "fetch('/api/v1/events')",
+      "dont": "fetch('http://localhost:8080/events')",
+      "bans": [
+        {
+          "in": ["apps/spa/src/**", "packages/ui/**", "packages/state/**"],
+          "except": ["**/*.test.*", "**/*.config.*"],
+          "patterns": ["['\"`](https?|wss?|rediss?|postgres(ql)?)://(?!www\\.w3\\.org)[^'\"`\\s]*"],
+          "message": "absolute address in browser code"
+        }
+      ]
+    },
+    {
+      "id": "ARCH-2",
+      "title": "Frontends never import server-side packages",
+      "enforced": "check",
+      "paths": ["apps/web/**", "apps/spa/**", "packages/ui/**", "packages/state/**"],
+      "why": "Database, queue and scraping code must not reach a browser bundle, and business rules must not be duplicated outside the API.",
+      "fix": "Ask the API for the data, or move a pure type or function into packages/domain.",
+      "do": "import { statusSchema } from '@drop-tracker/domain'",
+      "dont": "import { createDatabase } from '@drop-tracker/db'",
+      "bans": [
+        {
+          "in": ["apps/web/**", "apps/spa/**", "packages/ui/**", "packages/state/**"],
+          "imports": [
+            "@drop-tracker/db",
+            "@drop-tracker/adapters",
+            "@drop-tracker/worker",
+            "@drop-tracker/api",
+            "bullmq",
+            "pg",
+            "@prisma/*"
+          ],
+          "message": "server-side package in a frontend"
+        },
+        {
+          "in": ["apps/spa/**", "packages/ui/**", "packages/state/**"],
+          "except": ["**/*.config.*"],
+          "imports": ["@drop-tracker/config", "ioredis", "node:*"],
+          "message": "server-side module in browser code"
+        }
+      ]
+    },
+    {
+      "id": "ARCH-3",
+      "title": "Only packages/adapters requests retailer pages, through its one safe-fetch function",
+      "enforced": "check",
+      "paths": ["packages/adapters/**", "apps/worker/**", "apps/api/**"],
+      "why": "One place can enforce the approved-address list, redirect and IP checks, size limits and rate limits. A second way to fetch would skip them.",
+      "fix": "Call the adapter. Inside packages/adapters, use safeFetch from src/safe-fetch.ts.",
+      "do": "await adapter.fetchAndParse(context)",
+      "dont": "await fetch(product.url) in the worker",
+      "bans": [
+        {
+          "in": ["apps/worker/src/**", "apps/api/src/**", "packages/adapters/src/**", "packages/db/**"],
+          "except": ["**/*.test.*", "packages/adapters/src/safe-fetch.ts"],
+          "patterns": ["(?<![.\\w])fetch\\s*\\(", "(?<!\\w)https?\\.(get|request)\\s*\\("],
+          "imports": ["axios", "got", "undici", "node-fetch"],
+          "message": "network request outside the safe fetch function"
+        },
+        {
+          "in": ["apps/**", "packages/**"],
+          "except": ["packages/adapters/**"],
+          "imports": ["cheerio", "htmlparser2", "css-select", "domutils", "parse5", "playwright"],
+          "message": "page parsing outside packages/adapters"
+        }
+      ]
+    },
+    {
+      "id": "ARCH-4",
+      "title": "packages/domain is pure",
+      "enforced": "check and lint",
+      "paths": ["packages/domain/**"],
+      "why": "Event rules decide who gets an alert. Pure functions can be tested exhaustively and give the same answer on every retry.",
+      "fix": "Pass the time, ids and data in as arguments. Do the reading and writing in the caller.",
+      "do": "isStale(lastSeen, now)",
+      "dont": "isStale(lastSeen) that calls Date.now()",
+      "bans": [
+        {
+          "in": ["packages/domain/src/**"],
+          "except": ["**/*.test.*"],
+          "patterns": [
+            "\\bDate\\.now\\s*\\(",
+            "new Date\\(\\s*\\)",
+            "\\bMath\\.random\\s*\\(",
+            "(?<![.\\w])fetch\\s*\\(",
+            "\\bprocess\\.",
+            "\\brandomUUID\\b",
+            "(?<![.\\w])set(Timeout|Interval)\\s*\\(",
+            ":\\s*any\\b",
+            "\\bas any\\b",
+            "<any>"
+          ],
+          "imports": ["node:*", "@drop-tracker/*", "pg", "ioredis", "express"],
+          "message": "side effect, clock, randomness or any in packages/domain"
+        }
+      ]
+    },
+    {
+      "id": "ARCH-5",
+      "title": "Only packages/db talks to Postgres; user data goes through withActor()",
+      "enforced": "check and tests",
+      "paths": ["packages/db/**", "apps/api/**", "apps/worker/**"],
+      "why": "withActor() sets the user for row-level security inside the transaction. A query outside it either leaks across users or fails.",
+      "fix": "Add a repository function to packages/db and call it. withActor() arrives with P2-02.",
+      "do": "withActor(db, actor, (tx) => rules.list(tx))",
+      "dont": "new Pool() in apps/api",
+      "bans": [
+        {
+          "in": ["apps/**", "packages/**"],
+          "except": ["packages/db/**"],
+          "imports": ["pg", "@prisma/*", "prisma"],
+          "message": "database client outside packages/db"
+        },
+        {
+          "in": ["apps/**", "packages/**"],
+          "patterns": ["\\$(queryRaw|executeRaw)Unsafe"],
+          "message": "unsafe raw SQL"
+        }
+      ]
+    },
+    {
+      "id": "ARCH-6",
+      "title": "The API never scans or sends",
+      "enforced": "check",
+      "paths": ["apps/api/**"],
+      "why": "A request must not wait on a retailer or an email provider, and a restart must not lose the work. The API records a request; the worker does it.",
+      "fix": "Insert a request row and answer 202.",
+      "do": "a manual_scan_requests row, then 202",
+      "dont": "calling an adapter from a route",
+      "bans": [
+        {
+          "in": ["apps/api/**"],
+          "imports": ["@drop-tracker/adapters", "@drop-tracker/worker", "bullmq", "resend"],
+          "message": "scanning, queueing or sending from the API"
+        }
+      ]
+    },
+    {
+      "id": "DATA-1",
+      "title": "Observations, events and deliveries commit in one transaction",
+      "enforced": "review and tests",
+      "paths": ["packages/db/**", "apps/worker/**"],
+      "why": "If an event commits without its delivery, an alert is lost for good. A network call inside the transaction holds locks while someone else's server decides how fast to answer.",
+      "fix": "Fetch first, then write everything in one transaction, checking the lease inside it."
+    },
+    {
+      "id": "DATA-2",
+      "title": "Unknown, missing or partial never means out of stock",
+      "enforced": "tests",
+      "paths": ["packages/domain/**", "packages/adapters/**", "apps/worker/**"],
+      "why": "Treating absence as out of stock turns every parser failure into a false restock alert.",
+      "fix": "Use UNKNOWN. Only a confirmed OUT_OF_STOCK followed by a confirmed IN_STOCK, for the same variant, is a restock."
+    },
+    {
+      "id": "DATA-3",
+      "title": "A schema change ships with its migration, and merged migrations are never edited",
+      "enforced": "check and hook",
+      "paths": ["packages/db/prisma/**"],
+      "why": "A merged migration has already run somewhere. Editing it makes databases disagree with their own history.",
+      "fix": "Write a new migration that corrects the old one."
+    },
+    {
+      "id": "SRC-1",
+      "title": "No live source without an approved record; tests never contact a retailer",
+      "enforced": "check and review",
+      "paths": ["packages/adapters/**", "docs/sources/**", "apps/worker/**"],
+      "why": "Permission is Joshua's decision, and automated access without it can breach a retailer's terms.",
+      "fix": "Build against the fake retailer in packages/testing. A live source needs docs/sources/<slug>.md with 'Status: approved', which only Joshua sets.",
+      "bans": [
+        {
+          "in": ["apps/**", "packages/**", "tests/**"],
+          "except": ["packages/adapters/src/sources/**"],
+          "patterns": ["(?i)https?://[\\w.-]*(fabletics|nike|newbalance|ugg)\\.\\w+"],
+          "message": "live retailer address outside packages/adapters/src/sources"
+        }
+      ]
+    },
+    {
+      "id": "SEC-1",
+      "title": "Environment variables are read only through packages/config, and nothing private is committed",
+      "enforced": "check and gitleaks",
+      "paths": ["packages/config/**", "apps/**", ".env.example"],
+      "why": "One reader means one validated list of settings. The repo is public, so a committed secret, email address or account id is published for good.",
+      "fix": "Add the variable to packages/config and .env.example, and pass process.env to its loader from the entry point. Put personal or account details in private/, which git ignores.",
+      "do": "const config = loadApiConfig(process.env) in src/main.ts",
+      "dont": "process.env.DATABASE_URL in a route",
+      "bans": [
+        {
+          "in": ["apps/**", "packages/**"],
+          "except": [
+            "packages/config/**",
+            "apps/*/src/main.ts",
+            "apps/web/lib/server/config.ts",
+            "**/*.test.*",
+            "**/*.config.*"
+          ],
+          "patterns": ["\\bprocess\\.env\\b", "import\\.meta\\.env\\b"],
+          "message": "environment read outside packages/config or an entry point"
+        },
+        {
+          "in": ["apps/**", "packages/**", ".env.example"],
+          "patterns": ["NEXT_PUBLIC_\\w*(SECRET|TOKEN|KEY|PASSWORD)"],
+          "message": "secret name exposed to the browser"
+        }
+      ]
+    },
+    {
+      "id": "INFRA-1",
+      "title": "Cloud changes only through Terraform in the approved AWS pipeline",
+      "enforced": "AWS permissions and hook",
+      "paths": ["infra/**", "deploy/**", ".github/workflows/**"],
+      "why": "Cloud resources cost real money. AWS holds the approval, with MFA, because anything on this laptop could be bypassed.",
+      "fix": "Prepare the change and its plan, then hand it to Joshua. See docs/infra-approval.md."
+    },
+    {
+      "id": "INFRA-2",
+      "title": "Every environment has an owner, an expiry date and a cost estimate",
+      "enforced": "check",
+      "paths": ["infra/environments/**"],
+      "why": "A forgotten cluster bills by the hour.",
+      "fix": "Add environment.json with owner, expires_at (YYYY-MM-DD) and monthly_estimate_usd."
+    },
+    {
+      "id": "METHOD-1",
+      "title": "Changes to rules, checks, hooks, skills or CI go in their own pull request",
+      "enforced": "check, using main's copy",
+      "paths": [
+        "method/**",
+        ".claude/**",
+        ".codex/**",
+        ".agents/**",
+        ".githooks/**",
+        ".github/**",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "scripts/check.mjs",
+        "scripts/verify-deps.mjs"
+      ],
+      "why": "A change that loosens a check must not ride along with the code the check would have refused.",
+      "fix": "Split it: one branch for the method, one for the product."
+    },
+    {
+      "id": "DEP-1",
+      "title": "A dependency is added or upgraded only with a recorded verify-deps pass",
+      "enforced": "check",
+      "paths": ["**/package.json", "docs/dependencies.json", "pnpm-workspace.yaml"],
+      "why": "Registry data says what should work together. Only an install and a build show what does.",
+      "fix": "Use the add-dependency skill: put the exact version in docs/dependencies.json, run pnpm verify-deps, then install."
+    },
+    {
+      "id": "TEST-1",
+      "title": "Every test name carries the id of what it proves",
+      "enforced": "check",
+      "paths": ["**/*.test.ts", "**/*.test.tsx", "**/*.test.mjs", "**/*.spec.ts"],
+      "why": "Capstone evidence is generated from test names. A test with no id proves nothing anyone can find.",
+      "fix": "Start the describe or test name with an id: FE-01, BE-01, SCN-04, ARCH-3, S01 or P1-01.",
+      "do": "test('SCN-04 unknown to in stock is not a restock', ...)",
+      "dont": "test('works', ...)"
+    },
+    {
+      "id": "TEST-2",
+      "title": "Sample data is invented and comes from packages/testing",
+      "enforced": "review, and a check on STUBS.md",
+      "paths": ["**/*.test.*", "tests/**", "packages/testing/**", "STUBS.md"],
+      "why": "Real retailer data may not be ours to publish, and scattered samples drift apart.",
+      "fix": "Use or extend the builders and the fake retailer in packages/testing. Every fake carries STUB(Snn) and has a row in STUBS.md."
+    },
+    {
+      "id": "TEST-3",
+      "title": "A code change comes with a test change",
+      "enforced": "check (warns)",
+      "paths": ["apps/**", "packages/**"],
+      "why": "Untested behavior is assumed to work until it is demonstrated.",
+      "fix": "Add or change a test, or say in the pull request why none applies."
+    },
+    {
+      "id": "TEST-4",
+      "title": "Every scenario is proved by a named test or has a recorded status",
+      "enforced": "check",
+      "paths": ["work/scenarios.json"],
+      "why": "The scenario list is the plan's definition of correct. Silence about one of them reads as done.",
+      "fix": "Name the test with the SCN id and set the status to built, or leave it not-built with its work item."
+    },
+    {
+      "id": "AUTHOR-1",
+      "title": "Joshua is the only author and committer",
+      "enforced": "git hook and check",
+      "paths": [],
+      "why": "It is Joshua's project. Tools are not credited in commits, pull requests, tags or file headers.",
+      "fix": "Remove the credit line. Never add Co-Authored-By, 'Generated with' or session links."
+    },
+    {
+      "id": "WORK-1",
+      "title": "A branch names its work item and follows its brief",
+      "enforced": "check (warns)",
+      "paths": ["work/**"],
+      "why": "The brief holds the goal, the sections to read and the exit gate, so a new session starts in the right place.",
+      "fix": "Name the branch type/ID-name, such as feat/P2-01-schema, and keep to work/P2-01/brief.md."
+    },
+    {
+      "id": "LEARN-1",
+      "title": "A slice closes only with its learning document; a milestone only with its assessment",
+      "enforced": "check",
+      "paths": ["work/**"],
+      "why": "The capstones are worth little if Joshua cannot explain them.",
+      "fix": "Run the learn skill. Joshua writes 'In my own words'; an agent never fills it in."
+    },
+    {
+      "id": "SHOW-1",
+      "title": "A milestone closes only when its presentation material is filed",
+      "enforced": "check",
+      "paths": ["docs/presentation/**"],
+      "why": "Early states cannot be captured later.",
+      "fix": "Run the presentation skill and add the items to docs/presentation/index.md."
+    },
+    {
+      "id": "EVID-1",
+      "title": "A capstone row is verified only with a commit and a proof link; only Joshua sets accepted",
+      "enforced": "check",
+      "paths": ["docs/capstones/**"],
+      "why": "An unproven claim in front of an assessor costs more than an honest gap.",
+      "fix": "Run the evidence skill, which fills the row from tests, commits and CI runs."
+    }
+  ]
+}

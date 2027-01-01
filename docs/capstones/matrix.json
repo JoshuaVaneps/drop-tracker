@@ -1,0 +1,432 @@
+{
+  "about": "One row per thing an assessor can check. EVID-1: verified needs a commit and a proof; only Joshua sets accepted, with a reviewer.",
+  "criteria": [
+    {
+      "id": "FE-01.1",
+      "capstone": "FE-01",
+      "criterion": "A fully typed library with exported types, interfaces and generics",
+      "phase": "P3-01",
+      "status": "planned"
+    },
+    {
+      "id": "FE-01.2",
+      "capstone": "FE-01",
+      "criterion": "Strict TypeScript and lint, with no use of any",
+      "phase": "P3-01",
+      "status": "planned"
+    },
+    {
+      "id": "FE-01.3",
+      "capstone": "FE-01",
+      "criterion": "Unit tests cover the exported behavior",
+      "phase": "P3-02",
+      "status": "planned"
+    },
+    {
+      "id": "FE-01.4",
+      "capstone": "FE-01",
+      "criterion": "The API and worker use the library, and the documentation shows how",
+      "phase": "P5",
+      "status": "planned"
+    },
+    {
+      "id": "FE-02.1",
+      "capstone": "FE-02",
+      "criterion": "At least four real routes with React Router",
+      "phase": "P6",
+      "status": "planned"
+    },
+    {
+      "id": "FE-02.2",
+      "capstone": "FE-02",
+      "criterion": "Shared client state in a global store, separate from server data",
+      "phase": "P6",
+      "status": "planned"
+    },
+    {
+      "id": "FE-02.3",
+      "capstone": "FE-02",
+      "criterion": "Server data through TanStack Query",
+      "phase": "P6",
+      "status": "planned"
+    },
+    {
+      "id": "FE-02.4",
+      "capstone": "FE-02",
+      "criterion": "At least three documented, reusable components in Storybook",
+      "phase": "P6",
+      "status": "planned"
+    },
+    {
+      "id": "FE-02.5",
+      "capstone": "FE-02",
+      "criterion": "Component tests pass",
+      "phase": "P6",
+      "status": "planned"
+    },
+    {
+      "id": "FE-02.6",
+      "capstone": "FE-02",
+      "criterion": "The app runs on its own from a tagged commit",
+      "phase": "P6",
+      "status": "planned"
+    },
+    {
+      "id": "FE-03.1",
+      "capstone": "FE-03",
+      "criterion": "Unit tests with Vitest",
+      "phase": "P6",
+      "status": "planned"
+    },
+    {
+      "id": "FE-03.2",
+      "capstone": "FE-03",
+      "criterion": "Component tests with Testing Library",
+      "phase": "P6",
+      "status": "planned"
+    },
+    {
+      "id": "FE-03.3",
+      "capstone": "FE-03",
+      "criterion": "One real end-to-end flow in a browser, from a fixture event to a visible alert",
+      "phase": "P9",
+      "status": "planned"
+    },
+    {
+      "id": "FE-03.4",
+      "capstone": "FE-03",
+      "criterion": "All of them run in CI on every push",
+      "phase": "P9",
+      "status": "planned"
+    },
+    {
+      "id": "FE-03.5",
+      "capstone": "FE-03",
+      "criterion": "A coverage report for event detection, idempotency and authorization",
+      "phase": "P9",
+      "status": "planned"
+    },
+    {
+      "id": "FE-04.1",
+      "capstone": "FE-04",
+      "criterion": "Baseline measurements recorded before any improvement",
+      "phase": "P9",
+      "status": "planned"
+    },
+    {
+      "id": "FE-04.2",
+      "capstone": "FE-04",
+      "criterion": "LCP, INP and CLS measured and labeled as lab or field",
+      "phase": "P9",
+      "status": "planned"
+    },
+    {
+      "id": "FE-04.3",
+      "capstone": "FE-04",
+      "criterion": "A Lighthouse budget enforced in CI",
+      "phase": "P9",
+      "status": "planned"
+    },
+    {
+      "id": "FE-04.4",
+      "capstone": "FE-04",
+      "criterion": "Automated accessibility scans of key routes and states",
+      "phase": "P9",
+      "status": "planned"
+    },
+    {
+      "id": "FE-04.5",
+      "capstone": "FE-04",
+      "criterion": "Manual keyboard, zoom and screen reader checks recorded",
+      "phase": "P9",
+      "status": "planned"
+    },
+    {
+      "id": "FE-04.6",
+      "capstone": "FE-04",
+      "criterion": "Every applicable WCAG 2.2 A and AA criterion reviewed, with gaps listed",
+      "phase": "P9",
+      "status": "planned"
+    },
+    {
+      "id": "FE-04.7",
+      "capstone": "FE-04",
+      "criterion": "A before-and-after report with the reasons for each change",
+      "phase": "P9",
+      "status": "planned"
+    },
+    {
+      "id": "FE-05.1",
+      "capstone": "FE-05",
+      "criterion": "A page rendered on the server with real data",
+      "phase": "P7",
+      "status": "planned"
+    },
+    {
+      "id": "FE-05.2",
+      "capstone": "FE-05",
+      "criterion": "A form handled and validated on the server",
+      "phase": "P7",
+      "status": "planned"
+    },
+    {
+      "id": "FE-05.3",
+      "capstone": "FE-05",
+      "criterion": "Deliberate caching and server/client boundaries, with private data never cached",
+      "phase": "P7",
+      "status": "planned"
+    },
+    {
+      "id": "FE-05.4",
+      "capstone": "FE-05",
+      "criterion": "Protected pages behind a server-side session",
+      "phase": "P7",
+      "status": "planned"
+    },
+    {
+      "id": "FE-05.5",
+      "capstone": "FE-05",
+      "criterion": "Deployed and reachable on AWS",
+      "phase": "P13",
+      "status": "planned"
+    },
+    {
+      "id": "BE-01.1",
+      "capstone": "BE-01",
+      "criterion": "A REST API in Express, deployable separately from Next.js",
+      "phase": "P5",
+      "status": "planned"
+    },
+    {
+      "id": "BE-01.2",
+      "capstone": "BE-01",
+      "criterion": "Requests validated with Zod",
+      "phase": "P5",
+      "status": "planned"
+    },
+    {
+      "id": "BE-01.3",
+      "capstone": "BE-01",
+      "criterion": "Data persisted in Postgres through Prisma, with committed migrations",
+      "phase": "P2-01",
+      "status": "planned"
+    },
+    {
+      "id": "BE-01.4",
+      "capstone": "BE-01",
+      "criterion": "Access tokens verified, with expired, altered and wrong-group tokens refused",
+      "phase": "P5",
+      "status": "planned"
+    },
+    {
+      "id": "BE-01.5",
+      "capstone": "BE-01",
+      "criterion": "Roles enforced, and changes to another user refused",
+      "phase": "P5",
+      "status": "planned"
+    },
+    {
+      "id": "BE-01.6",
+      "capstone": "BE-01",
+      "criterion": "Integration tests against a real database",
+      "phase": "P5",
+      "status": "planned"
+    },
+    {
+      "id": "BE-01.7",
+      "capstone": "BE-01",
+      "criterion": "Deployed by CI",
+      "phase": "P13",
+      "status": "planned"
+    },
+    {
+      "id": "AWS-01.1",
+      "capstone": "AWS-01",
+      "criterion": "A first workload running on AWS",
+      "phase": "P11",
+      "status": "planned"
+    },
+    {
+      "id": "AWS-01.2",
+      "capstone": "AWS-01",
+      "criterion": "Reachable over HTTPS, with command-line and log evidence",
+      "phase": "P11",
+      "status": "planned"
+    },
+    {
+      "id": "AWS-01.3",
+      "capstone": "AWS-01",
+      "criterion": "Created entirely by Terraform, with no console edits",
+      "phase": "P11",
+      "status": "planned"
+    },
+    {
+      "id": "AWS-02.1",
+      "capstone": "AWS-02",
+      "criterion": "Web, API, worker, database and cache in separate tiers across two availability zones",
+      "phase": "P13",
+      "status": "planned"
+    },
+    {
+      "id": "AWS-02.2",
+      "capstone": "AWS-02",
+      "criterion": "The database and API cannot be reached from the internet, proved by trying",
+      "phase": "P13",
+      "status": "planned"
+    },
+    {
+      "id": "AWS-02.3",
+      "capstone": "AWS-02",
+      "criterion": "A diagram of the network, security groups and roles that matches what is deployed",
+      "phase": "P13",
+      "status": "planned"
+    },
+    {
+      "id": "AWS-03.1",
+      "capstone": "AWS-03",
+      "criterion": "A reference architecture that separates what is deployed from what is proposed",
+      "phase": "P14",
+      "status": "planned"
+    },
+    {
+      "id": "AWS-03.2",
+      "capstone": "AWS-03",
+      "criterion": "A Well-Architected review",
+      "phase": "P14",
+      "status": "planned"
+    },
+    {
+      "id": "AWS-03.3",
+      "capstone": "AWS-03",
+      "criterion": "Decisions on network, governance and disaster recovery",
+      "phase": "P14",
+      "status": "planned"
+    },
+    {
+      "id": "AWS-03.4",
+      "capstone": "AWS-03",
+      "criterion": "A restore from backup, timed and recorded",
+      "phase": "P14",
+      "status": "planned"
+    },
+    {
+      "id": "AWS-04.1",
+      "capstone": "AWS-04",
+      "criterion": "GitHub reaches AWS with short-lived identity, and no stored keys",
+      "phase": "P12",
+      "status": "planned"
+    },
+    {
+      "id": "AWS-04.2",
+      "capstone": "AWS-04",
+      "criterion": "A Terraform plan on every pull request",
+      "phase": "P12",
+      "status": "planned"
+    },
+    {
+      "id": "AWS-04.3",
+      "capstone": "AWS-04",
+      "criterion": "A merge starts the release, and the approved plan is what gets applied",
+      "phase": "P12",
+      "status": "planned"
+    },
+    {
+      "id": "AWS-04.4",
+      "capstone": "AWS-04",
+      "criterion": "Images are built, scanned and released by digest",
+      "phase": "P13",
+      "status": "planned"
+    },
+    {
+      "id": "AWS-04.5",
+      "capstone": "AWS-04",
+      "criterion": "A rollback performed and recorded",
+      "phase": "P13",
+      "status": "planned"
+    },
+    {
+      "id": "DO-01.1",
+      "capstone": "DO-01",
+      "criterion": "Container images for every app, running as a non-root user",
+      "phase": "P10",
+      "status": "planned"
+    },
+    {
+      "id": "DO-01.2",
+      "capstone": "DO-01",
+      "criterion": "The app running on a local Kubernetes cluster from a Helm chart",
+      "phase": "P10",
+      "status": "planned"
+    },
+    {
+      "id": "DO-01.3",
+      "capstone": "DO-01",
+      "criterion": "The app running on EKS from the same chart",
+      "phase": "P13",
+      "status": "planned"
+    },
+    {
+      "id": "DO-01.4",
+      "capstone": "DO-01",
+      "criterion": "Probes, services, ingress and access control in place",
+      "phase": "P10",
+      "status": "planned"
+    },
+    {
+      "id": "DO-01.5",
+      "capstone": "DO-01",
+      "criterion": "Scaling and recovery from a failed pod demonstrated",
+      "phase": "P10",
+      "status": "planned"
+    },
+    {
+      "id": "DO-02.1",
+      "capstone": "DO-02",
+      "criterion": "Separate dev and staging environments, created only by Terraform",
+      "phase": "P12",
+      "status": "planned"
+    },
+    {
+      "id": "DO-02.2",
+      "capstone": "DO-02",
+      "criterion": "At least two reusable modules used by both environments",
+      "phase": "P11",
+      "status": "planned"
+    },
+    {
+      "id": "DO-02.3",
+      "capstone": "DO-02",
+      "criterion": "Remote state with locking, and a test that a second writer is refused",
+      "phase": "P11",
+      "status": "planned"
+    },
+    {
+      "id": "DO-02.4",
+      "capstone": "DO-02",
+      "criterion": "Least-privilege roles",
+      "phase": "P12",
+      "status": "planned"
+    },
+    {
+      "id": "DO-02.5",
+      "capstone": "DO-02",
+      "criterion": "A private managed database",
+      "phase": "P12",
+      "status": "planned"
+    },
+    {
+      "id": "DO-02.6",
+      "capstone": "DO-02",
+      "criterion": "Plan on pull request, apply after merge and approval",
+      "phase": "P12",
+      "status": "planned"
+    },
+    {
+      "id": "DO-02.7",
+      "capstone": "DO-02",
+      "criterion": "No Checkov findings except listed, explained exceptions",
+      "phase": "P12",
+      "status": "planned"
+    }
+  ]
+}

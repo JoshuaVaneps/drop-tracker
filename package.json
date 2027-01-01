@@ -1,0 +1,49 @@
+{
+  "name": "drop-tracker",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "24.24.0",
+      "onFail": "download"
+    }
+  },
+  "scripts": {
+    "prepare": "node scripts/install-hooks.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "ports": "node scripts/ports.mjs",
+    "phone": "node scripts/phone.mjs",
+    "services:up": "node scripts/with-ports.mjs docker compose up -d --wait",
+    "services:down": "node scripts/with-ports.mjs docker compose down",
+    "dev": "node scripts/dev.mjs",
+    "build": "tsc -b && pnpm --filter @drop-tracker/spa build && pnpm --filter @drop-tracker/web build",
+    "typecheck": "tsc -b && tsc -p apps/spa && tsc -p apps/web && tsc -p tsconfig.tools.json",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check . --log-level warn",
+    "test": "vitest run --project node --project browser",
+    "test:integration": "node scripts/with-ports.mjs vitest run --project integration",
+    "test:e2e": "node scripts/with-ports.mjs playwright test",
+    "test:method": "node --test \"method/tests/*.test.mjs\"",
+    "check": "node scripts/check.mjs",
+    "check:all": "node scripts/check.mjs --all",
+    "verify-deps": "node scripts/verify-deps.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@next/eslint-plugin-next": "16.5.3",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "eslint-plugin-jsx-a11y-x": "0.2.1",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "jsdom": "31.3.0",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}

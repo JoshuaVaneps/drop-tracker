@@ -1,0 +1,698 @@
+{
+  "about": "Every direct dependency this project may use, at an exact version. scripts/verify-deps.mjs proves the set; DEP-1 refuses any package.json entry that is not listed here with the same version.",
+  "node": "24.24.0",
+  "pnpm": "12.31.0",
+  "minimumAgeDays": 7,
+  "allowBuilds": {
+    "esbuild": true,
+    "prisma": true,
+    "@prisma/engines": true,
+    "@prisma/client": true,
+    "sharp": true,
+    "msgpackr-extract": false,
+    "@scarf/scarf": false
+  },
+  "acceptedAdvisories": [
+    {
+      "id": "GHSA-69rp-mmxg-f33g",
+      "package": "minimatch",
+      "severity": "moderate",
+      "reason": "Development only: ESLint reads our own file patterns, not outside input. The fix was under 7 days old on 2026-12-31; upgrade when it passes the age rule.",
+      "revisit": "2027-01-31"
+    },
+    {
+      "id": "GHSA-p9q2-3w37-w9wr",
+      "package": "minimatch",
+      "severity": "moderate",
+      "reason": "Development only: ESLint reads our own file patterns, not outside input. The fix was under 7 days old on 2026-12-31; upgrade when it passes the age rule.",
+      "revisit": "2027-01-31"
+    }
+  ],
+  "packages": {
+    "typescript": {
+      "version": "6.0.3",
+      "phase": "P1",
+      "proveIn": [
+        "root"
+      ],
+      "verified": "6.0.3 on 2026-12-31"
+    },
+    "@types/node": {
+      "version": "24.19.5",
+      "phase": "P1",
+      "proveIn": [
+        "root"
+      ],
+      "verified": "24.19.5 on 2026-12-31"
+    },
+    "tsx": {
+      "version": "4.23.16",
+      "phase": "P1",
+      "proveIn": [
+        "root"
+      ],
+      "verified": "4.23.16 on 2026-12-31"
+    },
+    "eslint": {
+      "version": "10.17.0",
+      "phase": "P1",
+      "proveIn": [
+        "root"
+      ],
+      "verified": "10.17.0 on 2026-12-31"
+    },
+    "@eslint/js": {
+      "version": "10.0.1",
+      "phase": "P1",
+      "proveIn": [
+        "root"
+      ],
+      "verified": "10.0.1 on 2026-12-31"
+    },
+    "typescript-eslint": {
+      "version": "8.77.0",
+      "phase": "P1",
+      "proveIn": [
+        "root"
+      ],
+      "verified": "8.77.0 on 2026-12-31"
+    },
+    "eslint-plugin-jsx-a11y-x": {
+      "version": "0.2.1",
+      "phase": "P1",
+      "proveIn": [
+        "root"
+      ],
+      "verified": "0.2.1 on 2026-12-31"
+    },
+    "eslint-plugin-react-hooks": {
+      "version": "7.1.1",
+      "phase": "P1",
+      "proveIn": [
+        "root"
+      ],
+      "verified": "7.1.1 on 2026-12-31"
+    },
+    "@next/eslint-plugin-next": {
+      "version": "16.5.3",
+      "phase": "P1",
+      "proveIn": [
+        "root"
+      ],
+      "verified": "16.5.3 on 2026-12-31"
+    },
+    "prettier": {
+      "version": "3.10.3",
+      "phase": "P1",
+      "proveIn": [
+        "root"
+      ],
+      "verified": "3.10.3 on 2026-12-31"
+    },
+    "vitest": {
+      "version": "5.1.2",
+      "phase": "P1",
+      "proveIn": [
+        "root"
+      ],
+      "verified": "5.1.2 on 2026-12-31"
+    },
+    "@vitest/coverage-v8": {
+      "version": "5.1.2",
+      "phase": "P5",
+      "proveIn": [
+        "root"
+      ],
+      "verified": "5.1.2 on 2026-12-31"
+    },
+    "@playwright/test": {
+      "version": "1.66.1",
+      "phase": "P1",
+      "proveIn": [
+        "root"
+      ],
+      "verified": "1.66.1 on 2026-12-31"
+    },
+    "@axe-core/playwright": {
+      "version": "4.14.1",
+      "phase": "P6",
+      "proveIn": [
+        "root"
+      ],
+      "verified": "4.14.1 on 2026-12-31"
+    },
+    "axe-core": {
+      "version": "4.14.1",
+      "phase": "P6",
+      "proveIn": [
+        "root"
+      ],
+      "verified": "4.14.1 on 2026-12-31"
+    },
+    "@lhci/cli": {
+      "version": "0.18.0",
+      "phase": "P9",
+      "proveIn": [
+        "root"
+      ],
+      "verified": "0.18.0 on 2026-12-31"
+    },
+    "jsdom": {
+      "version": "31.3.0",
+      "phase": "P1",
+      "proveIn": [
+        "root"
+      ],
+      "verified": "31.3.0 on 2026-12-31"
+    },
+    "@testing-library/react": {
+      "version": "16.3.3",
+      "phase": "P1",
+      "proveIn": [
+        "root"
+      ],
+      "verified": "16.3.3 on 2026-12-31"
+    },
+    "@testing-library/dom": {
+      "version": "10.4.2",
+      "phase": "P1",
+      "proveIn": [
+        "root"
+      ],
+      "verified": "10.4.2 on 2026-12-31"
+    },
+    "@testing-library/jest-dom": {
+      "version": "8.0.0",
+      "phase": "P1",
+      "proveIn": [
+        "root"
+      ],
+      "verified": "8.0.0 on 2026-12-31"
+    },
+    "@testing-library/user-event": {
+      "version": "14.6.15",
+      "phase": "P6",
+      "proveIn": [
+        "root"
+      ],
+      "verified": "14.6.15 on 2026-12-31"
+    },
+    "react": {
+      "version": "19.3.1",
+      "phase": "P1",
+      "proveIn": [
+        "spa",
+        "web",
+        "root"
+      ],
+      "verified": "19.3.1 on 2026-12-31"
+    },
+    "react-dom": {
+      "version": "19.3.1",
+      "phase": "P1",
+      "proveIn": [
+        "spa",
+        "web",
+        "root"
+      ],
+      "verified": "19.3.1 on 2026-12-31"
+    },
+    "@types/react": {
+      "version": "19.3.4",
+      "phase": "P1",
+      "proveIn": [
+        "spa",
+        "web",
+        "root"
+      ],
+      "verified": "19.3.4 on 2026-12-31"
+    },
+    "@types/react-dom": {
+      "version": "19.3.0",
+      "phase": "P1",
+      "proveIn": [
+        "spa",
+        "web",
+        "root"
+      ],
+      "verified": "19.3.0 on 2026-12-31"
+    },
+    "vite": {
+      "version": "8.4.6",
+      "phase": "P1",
+      "proveIn": [
+        "spa"
+      ],
+      "verified": "8.4.6 on 2026-12-31"
+    },
+    "@vitejs/plugin-react": {
+      "version": "6.4.0",
+      "phase": "P1",
+      "proveIn": [
+        "spa"
+      ],
+      "verified": "6.4.0 on 2026-12-31"
+    },
+    "react-router": {
+      "version": "8.5.5",
+      "phase": "P1",
+      "proveIn": [
+        "spa"
+      ],
+      "verified": "8.5.5 on 2026-12-31"
+    },
+    "zustand": {
+      "version": "5.1.1",
+      "phase": "P6",
+      "proveIn": [
+        "spa",
+        "web"
+      ],
+      "verified": "5.1.1 on 2026-12-31"
+    },
+    "@tanstack/react-query": {
+      "version": "5.108.9",
+      "phase": "P6",
+      "proveIn": [
+        "spa",
+        "web"
+      ],
+      "verified": "5.108.9 on 2026-12-31"
+    },
+    "react-hook-form": {
+      "version": "7.94.0",
+      "phase": "P6",
+      "proveIn": [
+        "spa",
+        "web"
+      ],
+      "verified": "7.94.0 on 2026-12-31"
+    },
+    "@hookform/resolvers": {
+      "version": "7.0.29",
+      "phase": "P6",
+      "proveIn": [
+        "spa",
+        "web"
+      ],
+      "verified": "7.0.29 on 2026-12-31"
+    },
+    "zod": {
+      "version": "4.6.7",
+      "phase": "P1",
+      "proveIn": [
+        "spa",
+        "web",
+        "api",
+        "worker"
+      ],
+      "verified": "4.6.7 on 2026-12-31"
+    },
+    "tailwindcss": {
+      "version": "4.3.5",
+      "phase": "P6",
+      "proveIn": [
+        "spa",
+        "web"
+      ],
+      "verified": "4.3.5 on 2026-12-31"
+    },
+    "@tailwindcss/vite": {
+      "version": "4.3.5",
+      "phase": "P6",
+      "proveIn": [
+        "spa"
+      ],
+      "verified": "4.3.5 on 2026-12-31"
+    },
+    "@tailwindcss/postcss": {
+      "version": "4.3.5",
+      "phase": "P7",
+      "proveIn": [
+        "web"
+      ],
+      "verified": "4.3.5 on 2026-12-31"
+    },
+    "postcss": {
+      "version": "8.5.35",
+      "phase": "P7",
+      "proveIn": [
+        "web"
+      ],
+      "verified": "8.5.35 on 2026-12-31"
+    },
+    "lucide-react": {
+      "version": "1.96.0",
+      "phase": "P6",
+      "proveIn": [
+        "spa"
+      ],
+      "verified": "1.96.0 on 2026-12-31"
+    },
+    "clsx": {
+      "version": "2.1.1",
+      "phase": "P6",
+      "proveIn": [
+        "spa"
+      ],
+      "verified": "2.1.1 on 2026-12-31"
+    },
+    "tailwind-merge": {
+      "version": "3.7.3",
+      "phase": "P6",
+      "proveIn": [
+        "spa"
+      ],
+      "verified": "3.7.3 on 2026-12-31"
+    },
+    "web-vitals": {
+      "version": "6.2.3",
+      "phase": "P6",
+      "proveIn": [
+        "spa"
+      ],
+      "verified": "6.2.3 on 2026-12-31"
+    },
+    "storybook": {
+      "version": "11.1.0",
+      "phase": "P6",
+      "proveIn": [
+        "spa"
+      ],
+      "verified": "11.1.0 on 2026-12-31"
+    },
+    "@storybook/react-vite": {
+      "version": "11.1.0",
+      "phase": "P6",
+      "proveIn": [
+        "spa"
+      ],
+      "verified": "11.1.0 on 2026-12-31"
+    },
+    "@storybook/addon-docs": {
+      "version": "11.1.0",
+      "phase": "P6",
+      "proveIn": [
+        "spa"
+      ],
+      "verified": "11.1.0 on 2026-12-31"
+    },
+    "@storybook/addon-a11y": {
+      "version": "11.1.0",
+      "phase": "P6",
+      "proveIn": [
+        "spa"
+      ],
+      "verified": "11.1.0 on 2026-12-31"
+    },
+    "next": {
+      "version": "16.5.3",
+      "phase": "P1",
+      "proveIn": [
+        "web"
+      ],
+      "verified": "16.5.3 on 2026-12-31"
+    },
+    "server-only": {
+      "version": "0.0.1",
+      "phase": "P1",
+      "proveIn": [
+        "web"
+      ],
+      "verified": "0.0.1 on 2026-12-31"
+    },
+    "openid-client": {
+      "version": "6.9.1",
+      "phase": "P7",
+      "proveIn": [
+        "web"
+      ],
+      "verified": "6.9.1 on 2026-12-31"
+    },
+    "ioredis": {
+      "version": "6.2.0",
+      "phase": "P1",
+      "proveIn": [
+        "web",
+        "worker"
+      ],
+      "verified": "6.2.0 on 2026-12-31"
+    },
+    "express": {
+      "version": "5.3.0",
+      "phase": "P1",
+      "proveIn": [
+        "api"
+      ],
+      "verified": "5.3.0 on 2026-12-31"
+    },
+    "@types/express": {
+      "version": "5.0.6",
+      "phase": "P1",
+      "proveIn": [
+        "api"
+      ],
+      "verified": "5.0.6 on 2026-12-31"
+    },
+    "helmet": {
+      "version": "9.0.0",
+      "phase": "P5",
+      "proveIn": [
+        "api"
+      ],
+      "verified": "9.0.0 on 2026-12-31"
+    },
+    "express-rate-limit": {
+      "version": "8.7.6",
+      "phase": "P5",
+      "proveIn": [
+        "api"
+      ],
+      "verified": "8.7.6 on 2026-12-31"
+    },
+    "pino": {
+      "version": "10.4.0",
+      "phase": "P5",
+      "proveIn": [
+        "api",
+        "worker"
+      ],
+      "verified": "10.4.0 on 2026-12-31"
+    },
+    "pino-http": {
+      "version": "11.0.0",
+      "phase": "P5",
+      "proveIn": [
+        "api"
+      ],
+      "verified": "11.0.0 on 2026-12-31"
+    },
+    "aws-jwt-verify": {
+      "version": "5.2.1",
+      "phase": "P2",
+      "proveIn": [
+        "api"
+      ],
+      "verified": "5.2.1 on 2026-12-31"
+    },
+    "@aws-sdk/client-cognito-identity-provider": {
+      "version": "3.1197.0",
+      "phase": "P5",
+      "proveIn": [
+        "api"
+      ],
+      "verified": "3.1197.0 on 2026-12-31"
+    },
+    "@asteasolutions/zod-to-openapi": {
+      "version": "9.3.0",
+      "phase": "P5",
+      "proveIn": [
+        "api"
+      ],
+      "verified": "9.3.0 on 2026-12-31"
+    },
+    "swagger-ui-express": {
+      "version": "5.0.1",
+      "phase": "P5",
+      "proveIn": [
+        "api"
+      ],
+      "verified": "5.0.1 on 2026-12-31"
+    },
+    "@types/swagger-ui-express": {
+      "version": "4.1.8",
+      "phase": "P5",
+      "proveIn": [
+        "api"
+      ],
+      "verified": "4.1.8 on 2026-12-31"
+    },
+    "prisma": {
+      "version": "7.10.1",
+      "phase": "P2",
+      "proveIn": [
+        "api"
+      ],
+      "verified": "7.10.1 on 2026-12-31"
+    },
+    "@prisma/client": {
+      "version": "7.10.1",
+      "phase": "P2",
+      "proveIn": [
+        "api"
+      ],
+      "verified": "7.10.1 on 2026-12-31"
+    },
+    "@prisma/adapter-pg": {
+      "version": "7.10.1",
+      "phase": "P2",
+      "proveIn": [
+        "api"
+      ],
+      "verified": "7.10.1 on 2026-12-31"
+    },
+    "pg": {
+      "version": "8.23.1",
+      "phase": "P1",
+      "proveIn": [
+        "api"
+      ],
+      "verified": "8.23.1 on 2026-12-31"
+    },
+    "@types/pg": {
+      "version": "8.23.1",
+      "phase": "P1",
+      "proveIn": [
+        "api"
+      ],
+      "verified": "8.23.1 on 2026-12-31"
+    },
+    "supertest": {
+      "version": "7.3.2",
+      "phase": "P1",
+      "proveIn": [
+        "api"
+      ],
+      "verified": "7.3.2 on 2026-12-31"
+    },
+    "@types/supertest": {
+      "version": "7.2.1",
+      "phase": "P1",
+      "proveIn": [
+        "api"
+      ],
+      "verified": "7.2.1 on 2026-12-31"
+    },
+    "jose": {
+      "version": "6.3.1",
+      "phase": "P2",
+      "proveIn": [
+        "api"
+      ],
+      "verified": "6.3.1 on 2026-12-31"
+    },
+    "bullmq": {
+      "version": "6.9.1",
+      "phase": "P4",
+      "proveIn": [
+        "worker"
+      ],
+      "verified": "6.9.1 on 2026-12-31"
+    },
+    "resend": {
+      "version": "6.51.2",
+      "phase": "P8",
+      "proveIn": [
+        "worker"
+      ],
+      "verified": "6.51.2 on 2026-12-31"
+    },
+    "htmlparser2": {
+      "version": "12.0.0",
+      "phase": "P3",
+      "proveIn": [
+        "worker"
+      ],
+      "verified": "12.0.0 on 2026-12-31"
+    },
+    "css-select": {
+      "version": "7.0.0",
+      "phase": "P3",
+      "proveIn": [
+        "worker"
+      ],
+      "verified": "7.0.0 on 2026-12-31"
+    },
+    "domutils": {
+      "version": "4.1.2",
+      "phase": "P3",
+      "proveIn": [
+        "worker"
+      ],
+      "verified": "4.1.2 on 2026-12-31"
+    }
+  },
+  "overrides": {
+    "@prisma/config>effect": {
+      "version": "3.22.1",
+      "reason": "Prisma 7.10.1 pins 3.20.0, which has GHSA-7589-6fvf-x4pw (high). Same major version."
+    },
+    "prisma>mysql2": {
+      "version": "3.25.0",
+      "reason": "Prisma 7.10.1 pins 3.24.4, which has GHSA-f763-mv98-7rv9 (high). Same major version; we do not use MySQL."
+    }
+  },
+  "lastRun": {
+    "date": "2026-12-31",
+    "ok": true,
+    "node": "24.24.0",
+    "platform": "win32",
+    "results": [
+      {
+        "check": "Peer dependencies",
+        "ok": true,
+        "detail": "strict resolution has no conflicts; 2 security overrides, no peer overrides"
+      },
+      {
+        "check": "Availability",
+        "ok": true,
+        "detail": "73 packages exist, none deprecated, all at least 7 days old"
+      },
+      {
+        "check": "Runtime",
+        "ok": true,
+        "detail": "engine-strict install on Node 24.24.0 (win32), pinned 24.24.0"
+      },
+      {
+        "check": "Vulnerabilities",
+        "ok": true,
+        "detail": "0 high or critical open, 0 lower open, 3 accepted with a reason"
+      },
+      {
+        "check": "Production builds",
+        "ok": true,
+        "detail": "SPA build, Storybook build, Next build, API build, Worker build, Unit test"
+      },
+      {
+        "check": "Clean install",
+        "ok": true,
+        "detail": "two installs, each from an empty store with a frozen lockfile; lockfile unchanged"
+      },
+      {
+        "check": "Lint",
+        "ok": true,
+        "detail": "the accessibility and Next rules catch a known mistake"
+      },
+      {
+        "check": "Servers start",
+        "ok": true,
+        "detail": "web, API and worker start and answer"
+      },
+      {
+        "check": "Linux image",
+        "ok": true,
+        "detail": "frozen install and all builds pass in node:24.24.0-bookworm-slim"
+      }
+    ]
+  }
+}

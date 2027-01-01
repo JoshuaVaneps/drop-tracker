@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+storybook-static/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+# Personal or account details: emails, bills, retailer correspondence, assessment answers.
+private/
+# Personal tool settings, and worktrees made for parallel sessions.
+.claude/settings.local.json
+.claude/worktrees/
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+.DS_Store

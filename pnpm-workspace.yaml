@@ -1,0 +1,24 @@
+packages:
+  - apps/*
+  - packages/*
+
+# The same settings scripts/verify-deps.mjs proves the set with (DEP-1).
+strictPeerDependencies: true
+autoInstallPeers: false
+engineStrict: true
+minimumReleaseAge: 10080 # 7 days
+
+# Install scripts run only for these.
+allowBuilds:
+  esbuild: true
+  sharp: true
+  prisma: true
+  '@prisma/engines': true
+  '@prisma/client': true
+  msgpackr-extract: false
+  '@scarf/scarf': false
+
+# Security fixes for exact pins inside Prisma. Reasons are in docs/dependencies.json.
+overrides:
+  '@prisma/config>effect': 3.22.1
+  'prisma>mysql2': 3.25.0

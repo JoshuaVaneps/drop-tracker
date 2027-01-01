@@ -1,0 +1,48 @@
+{
+  "description": "Thin: every decision is made in method/hooks. Codex runs these only after Joshua has reviewed and trusted them.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/method/hooks/adapters/codex.mjs\" start",
+            "commandWindows": "for /f \"delims=\" %i in ('git rev-parse --show-toplevel') do @node \"%i/method/hooks/adapters/codex.mjs\" start",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/method/hooks/adapters/codex.mjs\" prompt",
+            "commandWindows": "for /f \"delims=\" %i in ('git rev-parse --show-toplevel') do @node \"%i/method/hooks/adapters/codex.mjs\" prompt",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/method/hooks/adapters/codex.mjs\" protect",
+            "commandWindows": "for /f \"delims=\" %i in ('git rev-parse --show-toplevel') do @node \"%i/method/hooks/adapters/codex.mjs\" protect",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/method/hooks/adapters/codex.mjs\" rules",
+            "commandWindows": "for /f \"delims=\" %i in ('git rev-parse --show-toplevel') do @node \"%i/method/hooks/adapters/codex.mjs\" rules",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}

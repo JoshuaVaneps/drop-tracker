@@ -1,0 +1,12 @@
+#!/bin/sh
+# Work happens on a branch once main has been published.
+if [ "$(git rev-parse --abbrev-ref HEAD 2>/dev/null)" = "main" ] && git rev-parse --verify -q origin/main >/dev/null; then
+  echo "METHOD-1: main changes only through a pull request. Branch as type/ID-name, such as feat/P2-01-schema." >&2
+  exit 1
+fi
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --staged --no-banner --redact || exit 1
+else
+  echo "Note: gitleaks is not installed, so only the built-in secret patterns are checked here. CI runs gitleaks." >&2
+fi
+exec node method/check.mjs --only publicSafe,generated --quiet

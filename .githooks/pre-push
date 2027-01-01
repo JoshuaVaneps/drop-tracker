@@ -1,0 +1,3 @@
+#!/bin/sh
+# Fast checks only. CI runs everything, so a slow or busy laptop never blocks a push.
+exec node scripts/check.mjs

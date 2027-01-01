@@ -1,0 +1,17 @@
+{
+  "name": "@drop-tracker/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@drop-tracker/config": "workspace:*",
+    "@drop-tracker/db": "workspace:*",
+    "@drop-tracker/domain": "workspace:*",
+    "express": "5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/supertest": "7.2.1",
+    "supertest": "7.3.2"
+  }
+}

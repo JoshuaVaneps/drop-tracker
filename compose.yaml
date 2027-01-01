@@ -1,0 +1,30 @@
+# Local services only. Ports and the project name come from scripts/ports.mjs, so each worktree has its own.
+name: ${COMPOSE_PROJECT_NAME:?run this through pnpm services:up}
+services:
+  postgres:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    environment:
+      POSTGRES_USER: drop_tracker
+      POSTGRES_PASSWORD: local-only
+      POSTGRES_DB: drop_tracker
+    ports: ['127.0.0.1:${POSTGRES_PORT}:5432']
+    volumes: ['postgres:/var/lib/postgresql']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U drop_tracker -h 127.0.0.1']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  valkey:
+    image: valkey/valkey:9-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+    # BullMQ needs noeviction: an evicted key is a lost job.
+    command: ['valkey-server', '--maxmemory-policy', 'noeviction', '--appendonly', 'yes']
+    ports: ['127.0.0.1:${VALKEY_PORT}:6379']
+    volumes: ['valkey:/data']
+    healthcheck:
+      test: ['CMD', 'valkey-cli', 'ping']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  postgres:
+  valkey:

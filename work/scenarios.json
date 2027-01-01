@@ -1,0 +1,197 @@
+{
+  "about": "What correct means, from sections 7 and 12 of the plan. TEST-4: built needs a test naming the id; anything else names its work item.",
+  "scenarios": [
+    {
+      "id": "SCN-01",
+      "behavior": "the first complete scan of a source saves a baseline and creates no event",
+      "status": "not-built",
+      "workItem": "P3-02"
+    },
+    {
+      "id": "SCN-02",
+      "behavior": "the same complete scan twice changes nothing",
+      "status": "not-built",
+      "workItem": "P3-02"
+    },
+    {
+      "id": "SCN-03",
+      "behavior": "a product identity not seen before, after the baseline, creates one new-product event",
+      "status": "not-built",
+      "workItem": "P3-02"
+    },
+    {
+      "id": "SCN-04",
+      "behavior": "unknown to in stock is not a restock",
+      "status": "not-built",
+      "workItem": "P3-02"
+    },
+    {
+      "id": "SCN-05",
+      "behavior": "confirmed out of stock to confirmed in stock, for the same variant, creates one restock event and raises its revision",
+      "status": "not-built",
+      "workItem": "P3-02"
+    },
+    {
+      "id": "SCN-06",
+      "behavior": "a new stable color on a known product creates one new-color event",
+      "status": "not-built",
+      "workItem": "P3-02"
+    },
+    {
+      "id": "SCN-07",
+      "behavior": "a new product with several colors creates one new-product event and no color events",
+      "status": "not-built",
+      "workItem": "P3-02"
+    },
+    {
+      "id": "SCN-08",
+      "behavior": "a reordered or renamed item updates its details and creates no event",
+      "status": "not-built",
+      "workItem": "P3-02"
+    },
+    {
+      "id": "SCN-09",
+      "behavior": "an item absent from a scan, or a partial scan, never becomes out of stock or deleted",
+      "status": "not-built",
+      "workItem": "P3-02"
+    },
+    {
+      "id": "SCN-10",
+      "behavior": "an out-of-stock state that is too old does not lead to a restock event",
+      "status": "not-built",
+      "workItem": "P3-02"
+    },
+    {
+      "id": "SCN-11",
+      "behavior": "a size never seen before, or a source without reliable sizes, does not create a restock event",
+      "status": "not-built",
+      "workItem": "P3-02"
+    },
+    {
+      "id": "SCN-12",
+      "behavior": "a second real restock of the same variant creates a second event",
+      "status": "not-built",
+      "workItem": "P3-02"
+    },
+    {
+      "id": "SCN-13",
+      "behavior": "a product already known from another source gets a source membership and no second new-product event",
+      "status": "not-built",
+      "workItem": "P3-02"
+    },
+    {
+      "id": "SCN-14",
+      "behavior": "a failed source or changed page structure is recorded as an error, leaves confirmed states alone and creates no event",
+      "status": "not-built",
+      "workItem": "P3-03"
+    },
+    {
+      "id": "SCN-15",
+      "behavior": "a 429 with Retry-After, a 403 or a timeout leads to a safe delay or pause, visible health and no event",
+      "status": "not-built",
+      "workItem": "P3-03"
+    },
+    {
+      "id": "SCN-16",
+      "behavior": "a malformed page, wrong locale, challenge page or suspiciously empty catalog is quarantined and creates no event",
+      "status": "not-built",
+      "workItem": "P3-03"
+    },
+    {
+      "id": "SCN-17",
+      "behavior": "a new product creates exactly one delivery row for each matching recipient and channel",
+      "status": "not-built",
+      "workItem": "P4-03"
+    },
+    {
+      "id": "SCN-18",
+      "behavior": "a retried scan or job creates no duplicate event or delivery",
+      "status": "not-built",
+      "workItem": "P4-03"
+    },
+    {
+      "id": "SCN-19",
+      "behavior": "a restock of size L alerts only rules that match size L",
+      "status": "not-built",
+      "workItem": "P4-03"
+    },
+    {
+      "id": "SCN-20",
+      "behavior": "two overlapping rules for one recipient create one delivery",
+      "status": "not-built",
+      "workItem": "P4-03"
+    },
+    {
+      "id": "SCN-21",
+      "behavior": "another user with a matching rule gets only their own delivery",
+      "status": "not-built",
+      "workItem": "P4-03"
+    },
+    {
+      "id": "SCN-22",
+      "behavior": "with concurrent, duplicated or out-of-order scans, only the current lease holder commits",
+      "status": "not-built",
+      "workItem": "P4-02"
+    },
+    {
+      "id": "SCN-23",
+      "behavior": "a restart after commit and before enqueue is repaired without duplicate events",
+      "status": "not-built",
+      "workItem": "P4-03"
+    },
+    {
+      "id": "SCN-24",
+      "behavior": "losing the queue loses no work, because due work and deliveries are rebuilt from Postgres",
+      "status": "not-built",
+      "workItem": "P4-03"
+    },
+    {
+      "id": "SCN-25",
+      "behavior": "a 429 or 5xx from the email provider is retried",
+      "status": "not-built",
+      "workItem": "P4-04"
+    },
+    {
+      "id": "SCN-26",
+      "behavior": "a permanent email failure is marked failed and not retried",
+      "status": "not-built",
+      "workItem": "P4-04"
+    },
+    {
+      "id": "SCN-27",
+      "behavior": "an ambiguous send timeout is retried with the same idempotency key, and goes to a person once the key has expired",
+      "status": "not-built",
+      "workItem": "P4-04"
+    },
+    {
+      "id": "SCN-28",
+      "behavior": "a rule, channel or source disabled while work is queued causes no send and no fetch",
+      "status": "not-built",
+      "workItem": "P4-04"
+    },
+    {
+      "id": "SCN-29",
+      "behavior": "the database role used by the app cannot read or change another user's rules, channels or deliveries",
+      "status": "not-built",
+      "workItem": "P2-02"
+    },
+    {
+      "id": "SCN-30",
+      "behavior": "a rule cannot use another user's notification channel",
+      "status": "not-built",
+      "workItem": "P2-02"
+    },
+    {
+      "id": "SCN-31",
+      "behavior": "the API refuses to read or change another user's rules, channels or deliveries",
+      "status": "not-built",
+      "workItem": "P5"
+    },
+    {
+      "id": "SCN-32",
+      "behavior": "a staging run with fixtures proves real sign-in, roles, the private API and the private database, with no retailer traffic",
+      "status": "not-built",
+      "workItem": "P13"
+    }
+  ]
+}

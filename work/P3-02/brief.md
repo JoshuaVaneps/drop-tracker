@@ -1,0 +1,34 @@
+# P3-02 Event rules
+
+Status: planned
+Capstones: FE-01
+Read: `docs/plan/07-monitoring.md` (event rules and idempotency), `work/scenarios.json`
+
+## Goal
+
+A pure function takes the known state, a scan and the time, and returns the new state and the events. False alerts are
+worse than late ones, so doubt never becomes an event.
+
+## Build
+
+- `diff(known, scan, now)` in `packages/domain`: no reading, no writing, no clock.
+- The freshness limit for an out-of-stock state, as a setting passed in.
+- Builders in `packages/testing` for known states and scans, so each test shows only what matters.
+
+## Prove
+
+SCN-01 to SCN-13, one named test or more for each. Also: applying the same scan twice gives no second event, for scans
+generated at random.
+
+## Not in this slice
+
+Matching rules to events, or deliveries (P4-03). Database code.
+
+## Watch for
+
+- A variant keeps its last **confirmed** state separately from its last seen one (DATA-2).
+- A partial scan may add products. It may never take anything away.
+
+## Done when
+
+SCN-01 to SCN-13 are `built`, and `learning.md` and `evidence.md` are complete.

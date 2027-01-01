@@ -1,0 +1,11 @@
+{
+  "name": "@drop-tracker/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@drop-tracker/config": "workspace:*",
+    "@drop-tracker/db": "workspace:*",
+    "ioredis": "6.2.0"
+  }
+}
