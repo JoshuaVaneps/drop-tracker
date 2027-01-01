@@ -32,10 +32,14 @@ is made again each run.
 - Prisma's drift check does not look at checks or partial indexes. `schema.int.test.ts` does.
 - Ids in random order spread inserts across an index. That costs speed at a size this project will not reach.
 - `monitor_seen.subject_id` can point at three tables, so it has no foreign key. The worker has to keep it right.
-- An event's product, color and variant are separate keys. The database does not check that the variant belongs to the
-  product, so the worker has to.
-- `next_attempt_at` and `next_due_at` may be empty, and `<= now()` never matches an empty value. The worker must set them,
-  or treat empty as due.
+- Two-column keys on `events` stop it mixing one product with another's color. Each needs an extra unique index on the
+  table it points at, and a key with an empty column is not checked at all, so a check covers that case.
+- Work that is waiting must have a time, because `<= now()` never matches an empty value. Whoever enables a monitor has to
+  set `next_due_at` in the same statement.
+- Email addresses are compared without case, by an index on `lower(recipient)`. Prisma cannot describe it, so a test
+  covers it.
+- Deleting an operator's profile keeps their manual scans but empties the name. The history survives; who did it does not.
+- All health checks share one query. After a hang, the answer stays "down" until that query times out, up to 10 seconds.
 
 ## 5. How would I troubleshoot it?
 
