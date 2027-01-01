@@ -217,6 +217,8 @@ model Product {
   events    Event[]
 
   @@unique([retailerId, region, externalProductId])
+  /// This and the two like it below are targets for the keys that keep an event about one real thing.
+  @@unique([id, retailerId])
   @@map("products")
 }
 
@@ -234,6 +236,7 @@ model Colorway {
   events   Event[]
 
   @@unique([productId, externalColorId])
+  @@unique([id, productId])
   @@map("colorways")
 }
 
@@ -255,6 +258,7 @@ model Variant {
   events   Event[]
 
   @@unique([colorwayId, externalVariantId])
+  @@unique([id, colorwayId])
   @@map("variants")
 }
 
@@ -306,9 +310,9 @@ model Event {
 
   monitor    Monitor                @relation(fields: [monitorId], references: [id], onDelete: NoAction)
   retailer   Retailer               @relation(fields: [retailerId], references: [id], onDelete: NoAction)
-  product    Product                @relation(fields: [productId], references: [id], onDelete: NoAction)
-  colorway   Colorway?              @relation(fields: [colorwayId], references: [id], onDelete: NoAction)
-  variant    Variant?               @relation(fields: [variantId], references: [id], onDelete: NoAction)
+  product    Product                @relation(fields: [productId, retailerId], references: [id, retailerId], onDelete: NoAction, onUpdate: NoAction)
+  colorway   Colorway?              @relation(fields: [colorwayId, productId], references: [id, productId], onDelete: NoAction, onUpdate: NoAction)
+  variant    Variant?               @relation(fields: [variantId, colorwayId], references: [id, colorwayId], onDelete: NoAction, onUpdate: NoAction)
   deliveries NotificationDelivery[]
 
   @@index([occurredAt(sort: Desc), id])
@@ -324,7 +328,8 @@ model NotificationDelivery {
   channelId     String        @map("channel_id") @db.Uuid
   state         DeliveryState @default(PENDING)
   attemptCount  Int           @default(0) @map("attempt_count")
-  nextAttemptAt DateTime?     @map("next_attempt_at") @db.Timestamptz(3)
+  /// Due now unless told otherwise. A pending delivery without a time would never be found.
+  nextAttemptAt DateTime?     @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
   /// When the provider first saw this message. Its idempotency window starts here.
   firstSentAt   DateTime?     @map("first_sent_at") @db.Timestamptz(3)
   payloadHash   String?       @map("payload_hash")
@@ -382,15 +387,16 @@ model TestDeliveryRequest {
 
 model ManualScanRequest {
   id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  operatorId  String        @map("operator_id") @db.Uuid
+  /// Empty once the operator's profile is deleted. The record of the scan stays.
+  operatorId  String?       @map("operator_id") @db.Uuid
   monitorId   String        @map("monitor_id") @db.Uuid
   status      RequestStatus @default(REQUESTED)
   requestedAt DateTime      @default(now()) @map("requested_at") @db.Timestamptz(3)
   finishedAt  DateTime?     @map("finished_at") @db.Timestamptz(3)
   result      String?
 
-  operator Profile @relation(fields: [operatorId], references: [id], onDelete: Cascade)
-  monitor  Monitor @relation(fields: [monitorId], references: [id], onDelete: NoAction)
+  operator Profile? @relation(fields: [operatorId], references: [id], onDelete: SetNull)
+  monitor  Monitor  @relation(fields: [monitorId], references: [id], onDelete: NoAction)
 
   @@index([operatorId])
   @@index([monitorId, requestedAt(sort: Desc)])
