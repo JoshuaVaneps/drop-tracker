@@ -66,11 +66,11 @@
     },
     {
       "id": "ARCH-3",
-      "title": "Only packages/adapters requests retailer pages, through its one safe-fetch function",
+      "title": "Only packages/adapters reads retailer pages and mail, and pages only through its one safe-fetch function",
       "enforced": "check",
       "paths": ["packages/adapters/**", "apps/worker/**", "apps/api/**"],
-      "why": "One place can enforce the approved-address list, redirect and IP checks, size limits and rate limits. A second way to fetch would skip them.",
-      "fix": "Call the adapter. Inside packages/adapters, use safeFetch from src/safe-fetch.ts.",
+      "why": "One place can enforce the approved-address list, redirect and IP checks, size limits and rate limits, and the checks on who sent a mail. A second way in would skip them. Links and images in mail are never requested.",
+      "fix": "Call the adapter. Inside packages/adapters, use safeFetch from src/safe-fetch.ts for pages, and the mail source for mail.",
       "do": "await adapter.fetchAndParse(context)",
       "dont": "await fetch(product.url) in the worker",
       "bans": [
@@ -86,6 +86,12 @@
           "except": ["packages/adapters/**"],
           "imports": ["cheerio", "htmlparser2", "css-select", "domutils", "parse5", "playwright"],
           "message": "page parsing outside packages/adapters"
+        },
+        {
+          "in": ["apps/**", "packages/**"],
+          "except": ["packages/adapters/**"],
+          "imports": ["@googleapis/gmail", "googleapis", "mailparser"],
+          "message": "reading mail outside packages/adapters"
         }
       ]
     },
@@ -188,13 +194,13 @@
       "title": "No live source without an approved record; tests never contact a retailer",
       "enforced": "check and review",
       "paths": ["packages/adapters/**", "docs/sources/**", "apps/worker/**"],
-      "why": "Permission is Joshua's decision, and automated access without it can breach a retailer's terms.",
-      "fix": "Build against the fake retailer in packages/testing. A live source needs docs/sources/<slug>.md with 'Status: approved', which only Joshua sets.",
+      "why": "Permission is Joshua's decision, and automated access without it can breach a retailer's terms. A subscription to a retailer's email is not permission to read its website.",
+      "fix": "Build against the fake retailer and the fake inbox in packages/testing. A live website needs docs/sources/<slug>.md with 'Status: approved'; a live inbox needs its 'Email:' line to say connected. Only Joshua sets either.",
       "bans": [
         {
           "in": ["apps/**", "packages/**", "tests/**"],
           "except": ["packages/adapters/src/sources/**"],
-          "patterns": ["(?i)https?://[\\w.-]*(fabletics|nike|newbalance|ugg)\\.\\w+"],
+          "patterns": ["(?i)https?://[\\w.-]*(fabletics|aniqi|nike|gymshark|youngla|newbalance|ugg)\\.\\w+"],
           "message": "live retailer address outside packages/adapters/src/sources"
         }
       ]
