@@ -11,7 +11,7 @@
 | A rule, delivery or test message cannot use another person's channel    | `schema.int.test.ts`, SCN-30                                                          | 3b47abc | [PR 3 run](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53100161196) |
 | The status page still works                                             | `tests/e2e/first-path.spec.ts`                                                        | 3b47abc | [PR 3 run](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53100161196) |
 
-Added by the second migration, `schema_gaps`:
+Added with the second migration, `schema_gaps`. Commit 470bb0e, [PR 6 run](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53102753062):
 
 | Criterion                                                                                 | Test or command                                                                                                          |
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
