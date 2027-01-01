@@ -1,0 +1,22 @@
+{
+  "name": "@drop-tracker/adapters",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "@drop-tracker/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@drop-tracker/domain": "workspace:*",
+    "chrono-node": "2.10.3",
+    "htmlparser2": "12.0.0",
+    "postal-mime": "4.3.0"
+  },
+  "devDependencies": {
+    "@drop-tracker/testing": "workspace:*"
+  }
+}

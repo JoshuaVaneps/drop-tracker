@@ -33,7 +33,7 @@ export default defineConfig(
       'apps/{api,worker}/**/*.test.ts',
       'packages/**/*.test.ts',
       'packages/db/prisma.config.ts',
-      'packages/db/scripts/*.ts',
+      'packages/*/scripts/*.ts',
     ],
     languageOptions: { parserOptions: { projectService: false, project: 'tsconfig.tools.json' } },
   },

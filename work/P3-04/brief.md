@@ -1,6 +1,6 @@
 # P3-04 From an email to an announcement
 
-Status: planned
+Status: in-progress
 Capstones: FE-01
 Read: `method/adr/0009-read-only-inbox.md`, `method/adr/0010-announcements-are-not-stock.md`, `docs/plan/11-security.md`,
 `docs/sources/fabletics.md`, `docs/sources/aniqi.md`
@@ -30,7 +30,8 @@ result counts. Until they arrive, build everything except the two retailer reade
 - Dates with `chrono-node`, counted from when the mail arrived, in the time zone the mail names.
 - A fake inbox in `packages/testing`, marked `STUB(S04)`, with invented emails; a contract test suite for any later retailer.
 
-Dependencies to prove and add (DEP-1): `mailparser`, `chrono-node`, `htmlparser2`, `css-select`, `domutils`.
+Dependencies proved and added (DEP-1): `postal-mime`, `chrono-node`, `htmlparser2`. The plan named `mailparser`; change 24 says why
+`postal-mime` replaced it. `css-select` and `domutils` wait for P3-03, the first slice that needs them.
 
 ## Prove
 

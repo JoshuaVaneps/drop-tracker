@@ -11,14 +11,16 @@ The anime-inspired streetwear brand at aniqi.com, confirmed by Joshua on 2027-01
 
 ## Email
 
-| Question                                            | Finding     |
-| --------------------------------------------------- | ----------- |
-| Sending domain, read from a real message            | Not checked |
-| Does Gmail report a valid signature for it?         | Not checked |
-| Kinds of email seen: drop, restock, sale, other     | Not checked |
-| Do drop emails give a date? A time and a time zone? | Not checked |
-| Do links name the product, or only a tracking page? | Not checked |
-| How often do they write?                            | Not checked |
+From six samples, read on 2027-01-01. Six is few: expect layouts nobody has seen yet.
+
+| Question                                            | Finding                                                                                                        |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Sending domain, read from a real message            | `aniqi.com`, and `aniqistudios.com` in older mail                                                              |
+| Does Gmail report a valid signature for it?         | Yes, in the one sample that came through Gmail                                                                 |
+| Kinds of email seen: drop, restock, sale, other     | Drops, cart reminders and welcome offers. No restock or public sale yet                                        |
+| Do drop emails give a date? A time and a time zone? | None of the samples gave a date                                                                                |
+| Do links name the product, or only a tracking page? | The HTML links to a tracking page. The plain text of some mails names the collection, and the reader uses that |
+| How often do they write?                            | Not known yet                                                                                                  |
 
 ## Website
 

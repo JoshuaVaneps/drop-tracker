@@ -214,13 +214,13 @@
     {
       "id": "SCN-36",
       "behavior": "mail from an unknown sender, or without a valid signature, is not opened and creates nothing",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-04"
     },
     {
       "id": "SCN-37",
       "behavior": "a retailer email whose layout is not recognized is set aside and shown as a problem, and creates no event",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-04"
     },
     {
@@ -232,13 +232,13 @@
     {
       "id": "SCN-39",
       "behavior": "a release date that is missing or could mean two dates is stored as unknown, with the words it came from",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-04"
     },
     {
       "id": "SCN-40",
       "behavior": "a release time with a time zone is stored exactly, and a day without a time stays that day in every time zone",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-04"
     },
     {
@@ -262,7 +262,7 @@
     {
       "id": "SCN-44",
       "behavior": "reading an email never requests a link or an image in it",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-04"
     },
     {
@@ -280,7 +280,7 @@
     {
       "id": "SCN-47",
       "behavior": "an email that announces nothing, such as an order or a password message, creates nothing and its text is not stored",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-04"
     },
     {
@@ -291,14 +291,14 @@
     },
     {
       "id": "SCN-49",
-      "behavior": "a sale alerts only when it is open to everyone and takes off more than the percentage set in the rule, which starts at 30",
+      "behavior": "a sale, for everyone or for members only, alerts only when it takes off more than the percentage set in the rule, which starts at 30",
       "status": "not-built",
       "workItem": "P4-03"
     },
     {
       "id": "SCN-50",
       "behavior": "a reminder of a filled cart or a personal discount code creates no announcement",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-04"
     }
   ]
