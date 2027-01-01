@@ -54,5 +54,8 @@ describe('FE-01 event keys', () => {
 
   test('refuse a missing part, which would make different events look alike', () => {
     expect(() => newProductKey({ retailer: 'e', region: '', externalProductId: '1' })).toThrow(/every part/)
+    expect(() => newProductKey({ retailer: 'e', region: 'US', externalProductId: '\uD800' })).toThrow(
+      /broken/,
+    )
   })
 })

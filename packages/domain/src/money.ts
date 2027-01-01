@@ -29,23 +29,30 @@ export interface Price {
 export const MAX_PRICE_MINOR = 2_147_483_647
 export const priceMinorSchema = z.int().nonnegative().max(MAX_PRICE_MINOR)
 
+/** Takes one of the marks off one end, once. */
+function withoutMark(text: string, marks: readonly string[]): string {
+  const before = marks.find((mark) => text.startsWith(mark))
+  if (before !== undefined) return text.slice(before.length).trim()
+  const after = marks.find((mark) => text.endsWith(mark))
+  return after === undefined ? text : text.slice(0, -after.length).trim()
+}
+
 /**
  * Reads a price written the English way, such as "$1,299.00". The digits are joined as text and never multiplied, so
  * nothing is rounded. Anything with two possible meanings, such as "39,95", is refused.
  */
 export function parsePrice(text: string, currency: Currency): Result<Price> {
   const { digits, marks } = CURRENCIES[currency]
-  let amount = text.trim()
-  for (const mark of [currency, ...marks]) {
-    if (amount.startsWith(mark)) amount = amount.slice(mark.length).trimStart()
-    if (amount.endsWith(mark)) amount = amount.slice(0, -mark.length).trimEnd()
-  }
+  const amount = withoutMark(withoutMark(text.trim(), [currency]), marks)
   const match = /^(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?$/.exec(amount)
   if (!match)
     return refuse(`is not one ${currency} price written like 1,299${digits ? `.${'0'.repeat(digits)}` : ''}`)
   const [, whole = '', decimals] = match
   if (decimals !== undefined && decimals.length !== digits) {
     return refuse(`has ${decimals.length} decimals, and ${currency} has ${digits}`)
+  }
+  if (digits === 3 && decimals === undefined && whole.split(',').length === 2) {
+    return refuse('has a comma that could mean thousands or decimals')
   }
   const priceMinor = Number(whole.replaceAll(',', '') + (decimals ?? '0'.repeat(digits)))
   if (priceMinor > MAX_PRICE_MINOR) return refuse('is too large to be a price')

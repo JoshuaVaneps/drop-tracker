@@ -5,7 +5,9 @@ import {
   cleanText,
   comparableName,
   currencySchema,
+  httpsUrlSchema,
   parsePrice,
+  textSchema,
 } from './index.js'
 import type { Currency } from './index.js'
 
@@ -28,6 +30,9 @@ describe('FE-01 a price becomes a whole number of the smallest unit', () => {
     ['₩59,000', 'KRW', 59_000],
     ['KWD 12.250', 'KWD', 12_250],
     ['12', 'KWD', 12_000],
+    ['1,250.000', 'KWD', 1_250_000],
+    ['1,250,000', 'KWD', 1_250_000_000],
+    ['CA$ 64.00 CAD', 'CAD', 6_400],
     ['21,474,836.47', 'USD', MAX_PRICE_MINOR],
   ])('%s in %s is %i', (text, currency, priceMinor) => {
     expect(parsePrice(text, currency)).toEqual({ ok: true, value: { priceMinor, currency } })
@@ -45,6 +50,9 @@ describe('FE-01 a price becomes a whole number of the smallest unit', () => {
     ['a negative amount', '-$5.00', 'USD', /one USD price/],
     ['words', 'from $39.95', 'USD', /one USD price/],
     ['the mark twice', '$$5.00', 'USD', /one USD price/],
+    ['two different marks', 'US$$5.00', 'USD', /one USD price/],
+    ['a mark at both ends', '$5.00$', 'USD', /one USD price/],
+    ['a comma that could be decimals', '12,250', 'KWD', /thousands or decimals/],
     ['nothing', '', 'USD', /one USD price/],
     ['only the mark', '$', 'USD', /one USD price/],
     ['more than the database holds', '21,474,836.48', 'USD', /too large/],
@@ -75,10 +83,21 @@ describe('FE-01 one product has one address', () => {
       'https://shop.example/p/1?size=L&x=1&color=2',
       'https://shop.example/p/1?color=2&size=L',
     ],
+    ['small letters in an escape', 'https://shop.example/p/%c3%a5', 'https://shop.example/p/%C3%A5'],
+    ['an escape nobody needs', 'https://shop.example/p/%7Ea%62', 'https://shop.example/p/~ab'],
+    ['an escaped percent sign', 'https://shop.example/p/%2541', 'https://shop.example/p/%2541'],
+    ['a quote in a value', "https://shop.example/p/1?color=a'b", 'https://shop.example/p/1?color=a%27b'],
+    [
+      'a very long tracking code',
+      `https://shop.example/p/1?t=${'a'.repeat(3_000)}`,
+      'https://shop.example/p/1',
+    ],
     ['only a host', 'https://shop.example', 'https://shop.example/'],
   ])('whatever is added: %s', (_, text, address) => {
     expect(canonicalAddress(text, rules)).toEqual({ ok: true, value: address })
-    expect(canonicalAddress(address, rules)).toEqual({ ok: true, value: address }) // a second pass changes nothing
+    // A second pass changes nothing, and neither does storing it.
+    expect(canonicalAddress(address, rules)).toEqual({ ok: true, value: address })
+    expect(httpsUrlSchema.parse(address)).toBe(address)
   })
 
   test('different products keep different addresses', () => {
@@ -111,14 +130,73 @@ describe('FE-01 one product has one address', () => {
     ['http', 'http://shop.example/p/1', /https/],
     ['a script', 'javascript:alert(1)//shop.example', /https/],
     ['no address', 'p/1', /https/],
-    ['an endless one', `https://shop.example/${'a'.repeat(3_000)}`, /https/],
+    ['an endless one', `https://shop.example/${'a'.repeat(3_000)}`, /longer than 2048/],
+    [
+      'one that grows too long when written out',
+      `https://shop.example/${'é'.repeat(1_000)}`,
+      /longer than 2048/,
+    ],
   ])('refuses %s', (_, text, reason) => {
     const result = canonicalAddress(text, rules)
     expect(result.ok ? 'accepted' : result.reason).toMatch(reason)
   })
 })
 
+describe('FE-01 any stored address', () => {
+  test.each([
+    ['https:/shop.example/p', 'https://shop.example/p'],
+    ['https://shop.example/\u0000\u202E\uD800', 'https://shop.example/%00%E2%80%AE%EF%BF%BD'],
+  ])('is written as a browser would send it, case %#', (text, address) => {
+    expect(httpsUrlSchema.parse(text)).toBe(address)
+  })
+
+  test.each([
+    'https://shop.example@evil.example/p',
+    'https://u:p@shop.example/',
+    'http://shop.example/',
+    'p/1',
+  ])('refuses %s', (text) => {
+    expect(httpsUrlSchema.safeParse(text).success).toBe(false)
+  })
+})
+
 describe('FE-01 text and names', () => {
+  // Found in email padding, in disguised names, and where a title was cut in the middle of an emoji.
+  const nothing = [
+    '\u200B',
+    '\u200C',
+    '\u200D',
+    '\u034F',
+    '\u2060',
+    '\u2063',
+    '\uFEFF',
+    '\u00AD',
+    '\uFE0F',
+    '\uFE0F\u200D',
+    '\u{E0041}',
+    '\uD83D',
+  ]
+
+  test.each(nothing.map((text) => [JSON.stringify(text), text]))(
+    '%s shows nothing, so it counts for nothing',
+    (_, text) => {
+      expect(textSchema(200).safeParse(text).success).toBe(false)
+      expect(textSchema(20).parse(`Night${text} Market${`${text}\u00A0`.repeat(100)}`)).toBe('Night Market')
+      expect(comparableName(`Ni${text}ght Market`)).toBe('night market')
+    },
+  )
+
+  test('an emoji made of several parts stays whole', () => {
+    for (const emoji of ['👩🏽‍💻', '❤️‍🔥', '👍🏽', '🇺🇸']) expect(cleanText(`Drop ${emoji}`)).toBe(`Drop ${emoji}`)
+  })
+
+  test('a very long run of punctuation is handled quickly', () => {
+    const name = `a${'!'.repeat(200_000)}b`
+    const started = performance.now()
+    expect(comparableName(name)).toBe(name)
+    expect(performance.now() - started).toBeLessThan(1_000)
+  })
+
   test('invisible characters and extra spaces go, and the rest stays', () => {
     expect(cleanText(' Slate\u200B \n\t Tee\u00A0\u202E™ ')).toBe('Slate Tee ™')
     expect(cleanText('Café 50% – “A/B”')).toBe('Café 50% – “A/B”')
@@ -129,6 +207,8 @@ describe('FE-01 text and names', () => {
       'Night Market Drop',
       'NIGHT  MARKET DROP!!!',
       '🔥 Night Market Drop 🔥',
+      '👍🏽 Night Market Drop 🇺🇸',
+      'Night Market Drop ❤️‍🔥',
       'Night Market Drop…',
     ]
     expect(new Set(same.map(comparableName))).toEqual(new Set(['night market drop']))
@@ -140,6 +220,10 @@ describe('FE-01 text and names', () => {
       'Drop 2',
       'Drop 1.5',
       'Drop 15',
+      '.5 Mile',
+      '5 Mile',
+      'Tee²',
+      'Tee2',
       'A-B',
       'A B',
       'Tee+',

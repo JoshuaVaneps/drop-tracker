@@ -15,6 +15,9 @@ event gets a key that is the same every time. The package's README lists everyth
 - **An email cannot claim stock.** An announcement has no stock field, and one that arrives with it is refused.
 - **Prices are never multiplied.** In JavaScript `1.15 * 100` is `114.99999999999999`. Joining the digits as text has no such
   problem. Yen has no decimals and the Kuwaiti dinar has three, so the currency decides how many to expect.
+- **"Looks the same" needs care.** Emails are padded with characters that show nothing. If they counted, a reminder would look like
+  a new release, and you would be told twice. Going too far is worse: the first version took ".5 Mile Run" and "5 Mile Run" for one
+  name, which would have hidden an alert. An independent review found both, while every test passed.
 - **Each part of a key is encoded.** Without that, region `a/b` with product `c` and region `a` with product `b/c` would share a
   key. One of the two alerts would silently never be sent.
 
@@ -31,6 +34,7 @@ event gets a key that is the same every time. The package's README lists everyth
   than a wrong one.
 - Dropping unknown query parameters could make two products look like one, if a retailer puts the product in the query. Whoever
   writes that retailer's reader must name the parameter.
+- A reason does not name a field that should not be there, because that name came from outside too. That makes it less helpful.
 - One bad item refuses the whole reading. P3-02 and P3-04 decide what to do with the good ones.
 - The types and the database columns are written separately. Only `MAX_PRICE_MINOR` is tied to the column's size, by a comment.
 

@@ -9,14 +9,18 @@ export const refuse = (reason: string): Result<never> => ({ ok: false, reason })
 
 const REASONS_SHOWN = 5
 
-/** Checks outside data against a schema. The reason names each field and what is wrong, and never repeats the data. */
+/**
+ * Checks outside data against a schema. The reason names each of our fields and what is wrong with it. It never repeats the data,
+ * not even the name of a field that should not be there, because that name came from outside too.
+ */
 export function check<S extends z.ZodType>(schema: S, input: unknown): Result<z.output<S>> {
   const result = schema.safeParse(input)
   if (result.success) return accept(result.data)
   const { issues } = result.error
-  const shown = issues.slice(0, REASONS_SHOWN).map(({ path, message }) => {
+  const shown = issues.slice(0, REASONS_SHOWN).map(({ code, path, message }) => {
+    const problem = code === 'unrecognized_keys' ? 'has a field that does not belong here' : message
     const field = path.map((part) => (typeof part === 'number' ? `[${part}]` : `.${String(part)}`)).join('')
-    return field ? `${field.replace(/^\./, '')}: ${message}` : message
+    return field ? `${field.replace(/^\./, '')}: ${problem}` : problem
   })
   const more = issues.length - shown.length
   return refuse([...shown, ...(more > 0 ? [`and ${more} more`] : [])].join('; '))

@@ -27,15 +27,18 @@ result.value.items // Announcement[]
 
 ## Making values the same
 
-| Name                                                    | What it is for                                                              |
-| ------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `parsePrice`                                            | "$1,299.00" to 129900, without rounding. Refuses what could mean two things |
-| `currencySchema`, `priceMinorSchema`, `MAX_PRICE_MINOR` | The currencies and amounts we accept                                        |
-| `canonicalAddress`                                      | One address for one product, on the retailer's own hosts, without tracking  |
-| `httpsUrlSchema`                                        | Any address that may be stored or shown                                     |
-| `cleanText`, `textSchema`                               | Text to show: no invisible characters, no runs of spaces                    |
-| `comparableName`                                        | Whether two announcements have the same name. Never shown                   |
-| `sourceIdSchema`, `slugSchema`                          | A source's id, kept exactly as it came; our short name for a retailer       |
+| Name                                                    | What it is for                                                                |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `parsePrice`                                            | "$1,299.00" to 129900, without rounding. Refuses what could mean two things   |
+| `currencySchema`, `priceMinorSchema`, `MAX_PRICE_MINOR` | The currencies and amounts we accept                                          |
+| `canonicalAddress`                                      | One address for one product, on the retailer's own hosts, without tracking    |
+| `httpsUrlSchema`                                        | An https address, as a browser would send it. Does not check whose site it is |
+| `cleanText`, `textSchema`                               | Text to show: no invisible characters, no runs of spaces                      |
+| `comparableName`                                        | Whether two announcements have the same name. Never shown                     |
+| `sourceIdSchema`, `slugSchema`                          | A source's id, kept exactly as it came; our short name for a retailer         |
+
+A reader passes every product address through `canonicalAddress` with its retailer's hosts before building an observation or an
+announcement. The schemas cannot do it, because only the reader knows the hosts.
 
 ## Event keys
 

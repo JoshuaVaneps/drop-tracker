@@ -5,7 +5,9 @@
 
 /** Encoding each part means an id with a slash in it cannot look like two parts. */
 function key(...parts: [string, ...string[]]): string {
-  if (parts.some((part) => part === '')) throw new Error('An event key needs every part.')
+  if (parts.some((part) => part === '' || !part.isWellFormed())) {
+    throw new Error('An event key needs every part, without broken characters.')
+  }
   return parts.map((part) => encodeURIComponent(part)).join('/')
 }
 

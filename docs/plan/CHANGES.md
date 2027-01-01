@@ -1,6 +1,6 @@
 # Drop Tracker: changes to the original plan
 
-What differs from Engineering Plan v2.0 (31 December 2026), and why. Changes 20 to 27 are the new scope of 1 January 2027. Where the two disagree, this document wins.
+What differs from Engineering Plan v2.0 (31 December 2026), and why. Changes 20 to 28 are the new scope of 1 January 2027. Where the two disagree, this document wins.
 Everything not listed stands: the product rules, data model, all 12 capstones and the final slide deck.
 
 ## Corrections: the plan would fail as written

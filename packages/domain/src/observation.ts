@@ -22,6 +22,7 @@ export const observedVariantSchema = z
 
 export const observationSchema = z.object({
   externalProductId: sourceIdSchema,
+  /** What `canonicalAddress` returned. Only the adapter knows its hosts, so this schema cannot check them. */
   canonicalUrl: httpsUrlSchema,
   name: textSchema(300),
   category: textSchema(80).optional(),
@@ -36,5 +37,24 @@ export const observationSchema = z.object({
 })
 export type Observation = z.infer<typeof observationSchema>
 
-export const scanResultSchema = readingSchema(observationSchema)
+/** A page may list a product twice. If the two disagree about stock, neither can be believed. */
+function agreesWithItself(items: readonly Observation[]): boolean {
+  const seen = new Map<string, string>()
+  return items.every(({ externalProductId, externalColorId, variants }) =>
+    variants.every(({ externalVariantId, availability }) => {
+      const id = JSON.stringify([externalProductId, externalColorId ?? null, externalVariantId])
+      const before = seen.get(id) ?? availability
+      seen.set(id, availability)
+      return before === availability
+    }),
+  )
+}
+
+export const scanResultSchema = readingSchema(observationSchema).refine(
+  ({ items }) => agreesWithItself(items),
+  {
+    path: ['items'],
+    error: 'the same variant has two different stock states, so its stock is not certain',
+  },
+)
 export type ScanResult = z.infer<typeof scanResultSchema>
