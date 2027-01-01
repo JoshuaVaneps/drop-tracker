@@ -1,6 +1,6 @@
 # 0003 Build against a fake retailer
 
-Status: accepted, 2026-12-31. Rules: SRC-1, TEST-2.
+Status: accepted, 2026-12-31. Rules: SRC-1, TEST-2. Extended by 0008: a fake inbox (S04) does the same for email.
 
 **Decision.** A small local site, with a catalog and failures that tests control, stands in for every retailer. A real source is
 added only after Joshua records its approval.
