@@ -153,6 +153,11 @@ The app says so where it shows an email source, and never calls it live stock. T
 **27. Slices and scenarios.** P3 gains P3-04 and P3-05, which come before P3-02 and P3-03. P4 gains P4-05 and P4-06. Scenarios
 SCN-33 to SCN-48 say what correct means for email. Hours are not estimated again until P3 is finished.
 
+**28. One result type for every source (section 7).** The plan's `ScanResult` has a field called `observations`. *Change:* it is
+called `items`, and the same type carries announcements from an email or products from a page. A price must come with its currency.
+An announcement's key is `announcement/<our-id>/<revision>`. *Why:* one shape means one way to check, store and report a reading.
+A key made from the name would take next year's "Summer Sale" for this year's.
+
 ## Considered and kept
 
 - **Two frontends (SPA, then Next).** Extra work, but separate capstones require it. The SPA freezes once tagged.

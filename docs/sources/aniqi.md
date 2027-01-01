@@ -7,8 +7,7 @@ Reviewed: not yet
 **Email:** Joshua has subscribed. Readers are built from samples Joshua saves in `private/mail/`; the real inbox is connected in
 P4-06. **Website:** no permission has been checked or given, so nothing may contact it. Development uses the fakes (`STUBS.md`).
 
-To confirm with Joshua: that this is the anime-inspired streetwear brand of that name. A brand directory was the only source
-found on 2027-01-01.
+The anime-inspired streetwear brand at aniqi.com, confirmed by Joshua on 2027-01-01.
 
 ## Email
 

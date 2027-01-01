@@ -6,14 +6,14 @@
       "capstone": "FE-01",
       "criterion": "A fully typed library with exported types, interfaces and generics",
       "phase": "P3-01",
-      "status": "planned"
+      "status": "in-progress"
     },
     {
       "id": "FE-01.2",
       "capstone": "FE-01",
       "criterion": "Strict TypeScript and lint, with no use of any",
       "phase": "P3-01",
-      "status": "planned"
+      "status": "in-progress"
     },
     {
       "id": "FE-01.3",
