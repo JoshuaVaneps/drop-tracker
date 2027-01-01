@@ -57,14 +57,15 @@ If a rule is in your way, do not work around it. Say which rule and why in the p
 
 ## Commands
 
-| Command                              | Does                                                                |
-| ------------------------------------ | ------------------------------------------------------------------- |
-| `pnpm run doctor`                    | Says what is missing on this machine                                |
-| `pnpm services:up` / `services:down` | Postgres and Valkey for this folder, on its own ports               |
-| `pnpm dev`                           | API, worker, web and SPA together                                   |
-| `pnpm check`                         | The fast checks: rules, format, lint, types, unit tests             |
-| `pnpm check:all`                     | Everything CI runs, including integration, builds and browser tests |
-| `pnpm verify-deps`                   | Proves the dependency set (DEP-1)                                   |
+| Command                                  | Does                                                                  |
+| ---------------------------------------- | --------------------------------------------------------------------- |
+| `pnpm run doctor`                        | Says what is missing on this machine                                  |
+| `pnpm services:up` / `services:down`     | Postgres and Valkey for this folder, on its own ports                 |
+| `pnpm dev`                               | API, worker, web and SPA together                                     |
+| `pnpm db:migrate` / `db:seed` / `db:new` | Applies migrations; adds invented data; drafts a migration for review |
+| `pnpm check`                             | The fast checks: rules, format, lint, types, unit tests               |
+| `pnpm check:all`                         | Everything CI runs, including integration, builds and browser tests   |
+| `pnpm verify-deps`                       | Proves the dependency set (DEP-1)                                     |
 
 Ports come from the folder, so several worktrees run side by side. `pnpm ports` prints them.
 

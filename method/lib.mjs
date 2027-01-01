@@ -12,12 +12,24 @@ export const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
 export const loadRules = () => readJson(path.join(methodDir, 'rules.json'))
 export const slash = (p) => p.replaceAll('\\', '/')
 
+/**
+ * The environment for a git command that must act on the folder it is given. Inside a git hook, git sets GIT_DIR, and a
+ * command that inherits it works on the repo being pushed instead, wherever it is started.
+ */
+export function gitEnv() {
+  const env = { ...process.env }
+  delete env.GIT_DIR
+  delete env.GIT_WORK_TREE
+  return env
+}
+
 /** Runs git and returns trimmed output, or `fallback` when git refuses. */
 export function git(root, args, fallback = '') {
   try {
     return execFileSync('git', args, {
       cwd: root,
       encoding: 'utf8',
+      env: gitEnv(),
       stdio: ['ignore', 'pipe', 'ignore'],
       maxBuffer: 64 * 1024 * 1024,
     }).trimEnd()

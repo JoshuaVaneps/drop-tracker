@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import { normalize as claude } from '../hooks/adapters/claude.mjs'
 import { normalize as codex } from '../hooks/adapters/codex.mjs'
 import { answer } from '../hooks/run.mjs'
-import { repoRoot } from '../lib.mjs'
+import { currentBranch, repoRoot, workId } from '../lib.mjs'
 
 const adapters = { claude, codex }
 let session = 0
@@ -197,10 +197,15 @@ test('ARCH-5 a rule is shown the first time a covered file is touched, and only 
 })
 
 test('WORK-1 a session starts with the status, and a named work item brings its brief', async () => {
+  // The branch's own brief is shown at the start and not repeated, so ask for a different one.
+  const id = workId(currentBranch(repoRoot)) === 'P2-01' ? 'P2-02' : 'P2-01'
   for (const tool of ['claude', 'codex']) {
     session++
     assert.match((await send(tool, 'start', { source: 'startup' })).text, /Branch: [\s\S]*# Status/)
-    assert.match((await send(tool, 'prompt', { prompt: 'plan P2-01 please' })).text, /Brief for P2-01/)
-    assert.ok(!(await send(tool, 'prompt', { prompt: 'and P2-01 again' })).text)
+    assert.match(
+      (await send(tool, 'prompt', { prompt: `plan ${id} please` })).text,
+      new RegExp(`Brief for ${id}`),
+    )
+    assert.ok(!(await send(tool, 'prompt', { prompt: `and ${id} again` })).text)
   }
 })
