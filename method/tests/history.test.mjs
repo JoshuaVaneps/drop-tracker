@@ -7,6 +7,10 @@ import path from 'node:path'
 import { after, test } from 'node:test'
 import { context, runChecks } from '../check.mjs'
 import { isPrivateIdentity } from '../checks/work.mjs'
+import { gitEnv } from '../lib.mjs'
+
+// As in a git hook, where this points at the repo being pushed. Any git command that used it would fail here.
+process.env.GIT_DIR = path.join(os.tmpdir(), 'dt-no-such-repo')
 
 const made = []
 after(() => made.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 })))
@@ -31,7 +35,7 @@ function repo(before, changes, message) {
         'core.autocrlf=false',
         ...args,
       ],
-      { cwd: root, stdio: 'pipe' },
+      { cwd: root, stdio: 'pipe', env: gitEnv() },
     )
   const put = (set) => {
     for (const [name, content] of Object.entries(set)) {
