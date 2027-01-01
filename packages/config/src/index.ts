@@ -8,11 +8,13 @@ const port = z.coerce.number().int().min(1).max(65_535)
 const urlOf = (protocol: RegExp) => z.url({ protocol })
 const host = z.string().min(1).default('127.0.0.1')
 
-const apiSchema = z.object({ API_PORT: port, HOST: host, DATABASE_URL: urlOf(/^postgres(ql)?$/) })
+// Each service has its own database role, so each has its own address.
+const postgres = urlOf(/^postgres(ql)?$/)
+const apiSchema = z.object({ API_PORT: port, HOST: host, API_DATABASE_URL: postgres })
 const workerSchema = z.object({
   WORKER_PORT: port,
   HOST: host,
-  DATABASE_URL: urlOf(/^postgres(ql)?$/),
+  WORKER_DATABASE_URL: postgres,
   QUEUE_REDIS_URL: urlOf(/^rediss?$/),
 })
 const webSchema = z.object({ INTERNAL_API_URL: urlOf(/^https?$/) })

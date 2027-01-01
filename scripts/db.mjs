@@ -20,9 +20,14 @@ const run = (command) => {
 const db = 'pnpm --filter @drop-tracker/db exec'
 const url = env.MIGRATION_DATABASE_URL
 
+const migrate = () => {
+  run(`${db} prisma migrate deploy`)
+  run(`node packages/db/scripts/local-logins.mjs ${url}`)
+}
+
 switch (job) {
   case 'migrate':
-    run(`${db} prisma migrate deploy`)
+    migrate()
     break
   case 'new':
     if (!/^[a-z0-9_]+$/.test(rest[0] ?? '')) {
@@ -36,7 +41,7 @@ switch (job) {
     break
   case 'test':
     run(`node packages/db/scripts/recreate.mjs ${url}`)
-    run(`${db} prisma migrate deploy`)
+    migrate()
     run(`pnpm exec vitest run --project integration ${rest.join(' ')}`)
     break
   default:

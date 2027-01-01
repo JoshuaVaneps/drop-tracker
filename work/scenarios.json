@@ -172,7 +172,7 @@
     {
       "id": "SCN-29",
       "behavior": "the database role used by the app cannot read or change another user's rules, channels or deliveries",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P2-02"
     },
     {

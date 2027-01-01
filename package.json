@@ -25,7 +25,7 @@
     "format:check": "prettier --check . --log-level warn",
     "test": "vitest run --project node --project browser",
     "test:integration": "node scripts/db.mjs test",
-    "test:e2e": "node scripts/with-ports.mjs playwright test",
+    "test:e2e": "node scripts/db.mjs migrate && node scripts/with-ports.mjs playwright test",
     "test:method": "node --test \"method/tests/*.test.mjs\"",
     "check": "node scripts/check.mjs",
     "check:all": "node scripts/check.mjs --all",

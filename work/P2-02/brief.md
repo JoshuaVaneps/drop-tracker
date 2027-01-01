@@ -1,6 +1,6 @@
 # P2-02 Roles and row-level security
 
-Status: planned
+Status: in-progress
 Capstones: BE-01
 Read: `docs/plan/05-database-identity.md` (query checklist, actor table), `docs/plan/11-security.md`
 

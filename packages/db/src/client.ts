@@ -3,10 +3,13 @@ import pg from 'pg'
 import { PrismaClient } from './generated/client.js'
 
 /** Only packages/db holds a client (ARCH-5). Others get the functions in index.ts. */
-export function createClient(connectionString: string): { prisma: PrismaClient; close: () => Promise<void> } {
+export function createClient(
+  connectionString: string,
+  maxConnections = 5,
+): { prisma: PrismaClient; close: () => Promise<void> } {
   const pool = new pg.Pool({
     connectionString,
-    max: 5,
+    max: maxConnections,
     connectionTimeoutMillis: 2_000,
     query_timeout: 10_000,
   })
