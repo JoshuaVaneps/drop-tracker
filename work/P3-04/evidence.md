@@ -29,7 +29,7 @@ Twelve emails, six from each retailer, read on 2027-01-01. They stay out of the 
 
 Only the two that came through Gmail can prove the sender check, and both passed it. The other ten came from another mail service.
 
-70 protections were also broken on purpose, one at a time, and every break makes a test fail. Breaks that went unnoticed at first got
+71 protections were also broken on purpose, one at a time, and every break makes a test fail. Breaks that went unnoticed at first got
 a test that only that protection can satisfy, or showed that the protection was not needed.
 
 Two independent reviews then tried real wording and hostile mail. Neither found a way for a stranger to pass the sender check. They did
