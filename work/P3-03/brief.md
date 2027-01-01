@@ -6,6 +6,8 @@ Read: `docs/plan/07-monitoring.md` (fetch pipeline), `docs/plan/11-security.md`,
 
 ## Goal
 
+This is the website path: built and tested on fakes, and not in use until a retailer approves. Comes last in P3.
+
 One adapter reads the fake retailer from page to observations, through a fetch function that cannot be sent anywhere else.
 
 ## Build
@@ -13,6 +15,7 @@ One adapter reads the fake retailer from page to observations, through a fetch f
 - `packages/adapters/src/safe-fetch.ts`: allowed hosts and paths only, redirects and resolved addresses checked, limits on
   size, type, time and pages, conditional requests, and no retry of its own.
 - An adapter for the fake retailer in `src/sources/fake-retailer/`, with its own README.
+- Website sources that cannot be switched on without a recorded approval.
 - The gate between parsing and use: page signature, minimum count, sudden drop, locale.
 - A contract test suite that any later adapter must also pass.
 
@@ -20,7 +23,7 @@ One adapter reads the fake retailer from page to observations, through a fetch f
 
 | Criterion                                                                            | Test or command                                          |
 | ------------------------------------------------------------------------------------ | -------------------------------------------------------- |
-| SCN-14, SCN-15 and SCN-16                                                            | Contract tests against the fake retailer's failure modes |
+| SCN-14, SCN-15, SCN-16 and SCN-48                                                    | Contract tests against the fake retailer's failure modes |
 | A redirect to another host, a private address or a cloud metadata address is refused | `ARCH-3` tests                                           |
 | An oversized, slow or wrongly typed response is cut off                              | `ARCH-3` tests                                           |
 | A 304 means unchanged, not empty                                                     | Contract test                                            |

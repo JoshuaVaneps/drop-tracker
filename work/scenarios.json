@@ -1,5 +1,5 @@
 {
-  "about": "What correct means, from sections 7 and 12 of the plan. TEST-4: built needs a test naming the id; anything else names its work item.",
+  "about": "What correct means, from sections 7 and 12 of the plan, and for email (SCN-33 on) from change 20. TEST-4: built needs a test naming the id; anything else names its work item.",
   "scenarios": [
     {
       "id": "SCN-01",
@@ -192,6 +192,102 @@
       "behavior": "a staging run with fixtures proves real sign-in, roles, the private API and the private database, with no retailer traffic",
       "status": "not-built",
       "workItem": "P13"
+    },
+    {
+      "id": "SCN-33",
+      "behavior": "mail that was already in the inbox when it is first connected fills the calendar and creates no alert",
+      "status": "not-built",
+      "workItem": "P3-05"
+    },
+    {
+      "id": "SCN-34",
+      "behavior": "the same message read twice, or by two jobs at once, creates one announcement and one event",
+      "status": "not-built",
+      "workItem": "P4-05"
+    },
+    {
+      "id": "SCN-35",
+      "behavior": "a reminder of a known release creates no second alert, and a changed release date creates one",
+      "status": "not-built",
+      "workItem": "P3-05"
+    },
+    {
+      "id": "SCN-36",
+      "behavior": "mail from an unknown sender, or without a valid signature, is not opened and creates nothing",
+      "status": "not-built",
+      "workItem": "P3-04"
+    },
+    {
+      "id": "SCN-37",
+      "behavior": "a retailer email whose layout is not recognized is set aside and shown as a problem, and creates no event",
+      "status": "not-built",
+      "workItem": "P3-04"
+    },
+    {
+      "id": "SCN-38",
+      "behavior": "no email ever changes the known stock of a product",
+      "status": "not-built",
+      "workItem": "P3-05"
+    },
+    {
+      "id": "SCN-39",
+      "behavior": "a release date that is missing or could mean two dates is stored as unknown, with the words it came from",
+      "status": "not-built",
+      "workItem": "P3-04"
+    },
+    {
+      "id": "SCN-40",
+      "behavior": "a release time with a time zone is stored exactly, and a day without a time stays that day in every time zone",
+      "status": "not-built",
+      "workItem": "P3-04"
+    },
+    {
+      "id": "SCN-41",
+      "behavior": "an announced sale alerts only rules that ask for sales",
+      "status": "not-built",
+      "workItem": "P4-03"
+    },
+    {
+      "id": "SCN-42",
+      "behavior": "a rule for one retailer gets only the announcements of that retailer",
+      "status": "not-built",
+      "workItem": "P4-03"
+    },
+    {
+      "id": "SCN-43",
+      "behavior": "an email and a website that name the same product address lead to one alert, and similar names alone do not join them",
+      "status": "not-built",
+      "workItem": "P3-05"
+    },
+    {
+      "id": "SCN-44",
+      "behavior": "reading an email never requests a link or an image in it",
+      "status": "not-built",
+      "workItem": "P3-04"
+    },
+    {
+      "id": "SCN-45",
+      "behavior": "when Gmail no longer knows the last position, everything recent is read again, with nothing missed and nothing doubled",
+      "status": "not-built",
+      "workItem": "P4-05"
+    },
+    {
+      "id": "SCN-46",
+      "behavior": "lost access to the inbox is shown as a problem that needs Joshua, creates no event and stops no other work",
+      "status": "not-built",
+      "workItem": "P4-05"
+    },
+    {
+      "id": "SCN-47",
+      "behavior": "an email that announces nothing, such as an order or a password message, creates nothing and its text is not stored",
+      "status": "not-built",
+      "workItem": "P3-04"
+    },
+    {
+      "id": "SCN-48",
+      "behavior": "a website source without a recorded approval cannot be switched on and is never fetched",
+      "status": "not-built",
+      "workItem": "P3-03"
     }
   ]
 }

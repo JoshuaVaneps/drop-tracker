@@ -12,7 +12,7 @@ A deck Joshua can present and defend, built from the material filed along the wa
 
 ## Build
 
-- An outline from `docs/presentation/index.md`
+- An outline from `docs/presentation/index.md`, including why email came before websites (ADR 0008)
 - An editable PowerPoint file
 - A demo, with a recording as backup
 - A rehearsal with questions

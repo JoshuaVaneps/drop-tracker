@@ -1,6 +1,6 @@
 # Drop Tracker: changes to the original plan
 
-What differs from Engineering Plan v2.0 (31 December 2026), and why. Where the two disagree, this document wins.
+What differs from Engineering Plan v2.0 (31 December 2026), and why. Changes 20 to 27 are the new scope of 1 January 2027. Where the two disagree, this document wins.
 Everything not listed stands: the product rules, data model, all 12 capstones and the final slide deck.
 
 ## Corrections: the plan would fail as written
@@ -36,7 +36,7 @@ is missing.
 **6. Retailer permission no longer blocks the build (sections 7, 16).** The plan starts with Fabletics approval, which
 may be slow or refused. *Change:* build against a fake retailer: a small local site that can add products, change
 stock, return errors or serve a challenge page on demand. The capstones do not depend on a live source. Fabletics
-becomes one adapter added after approval; if refused, the project still finishes. The approval requirement itself is
+becomes one website adapter added after approval; if refused, the project still finishes (see also change 20). The approval requirement itself is
 unchanged and is now enforced by a rule.
 
 **7. A thin working path first, then depth (section 16).** The plan finishes each layer in turn, so web, API, worker
@@ -96,6 +96,62 @@ assessment that you answer yourself. *Why:* the capstones are worth little if yo
 
 **19. Presentation material collected from the first milestone (section 20).** The deck is still last, but its
 screenshots, diagrams, decisions and numbers are filed as they happen. *Why:* early states cannot be captured later.
+
+## New scope, 1 January 2027
+
+Joshua narrowed the retailers and put email first. All 12 capstones, the architecture, the testing rules, the learning documents
+and the final deck stand as they were.
+
+**20. Two retailers, and email before websites (sections 0, 1, 7, 16).** The plan starts with one Fabletics page and names Nike,
+New Balance and UGG as next. *Change:* Fabletics and Aniqi, through the emails Joshua subscribed to. Reading websites is still
+built and tested, on the fake retailer, and stays off until a retailer's approval is recorded. Other retailers, including
+Gymshark and YoungLA, are in [FUTURE.md](FUTURE.md). *Why:* the emails are sent to Joshua, so they need no retailer's permission,
+and they announce things before they happen. ADR 0008.
+
+```text
+  Email (first)               Website (built, switched off until approved)
+  inbox, read-only            approved page
+        |                           |
+  sender check, mail reader   safe fetch, retailer adapter
+        |                           |
+  announcements               product observations
+        +-------------+-------------+
+                      |
+        normalize, then compare with what is known
+                      |
+        PostgreSQL: events, one per real change
+                      |
+        match rules: retailer, kind, size
+                      |
+        deliveries: dashboard, email, later web push
+```
+
+**21. An announcement is its own kind of fact (sections 5, 7).** *Change:* emails create announcements with their own event types
+for a drop, a restock and a sale. They never change a product's stock. *Why:* "back in stock" in a subject line names no size
+and may already be over. ADR 0010.
+
+**22. Duplicates are joined only when that is certain (section 7).** *Change:* the same mail read twice, and reminders of the same
+release, give one alert. An email and a website are joined only when they name the same product. *Why:* joining by similar names
+would sometimes hide a real alert, and nobody would notice. Two alerts are the smaller harm.
+
+**23. Gmail, read-only, asked every few minutes (sections 4, 8, 11).** *Change:* the Gmail API with permission to read only, a
+queue for reading mail, and a health state for lost access. Google's push messages are not used. The inbox's address and token
+never enter this public repo. ADR 0009.
+
+**24. Four proposed packages, two of them changed (section 4).** `mailparser` and `chrono-node` are added in P3-04, and Google's
+client in P4-06, each after the usual proof (DEP-1). *Changed:* `@googleapis/gmail` instead of `googleapis`, which is 246 MB
+for the same code; and `htmlparser2` with `css-select` instead of Cheerio, for the reason in change 2, which was checked again
+on 1 January 2027 and still holds.
+
+**25. New things people can see (sections 6, 9, 10).** A release calendar, a feed that shows announcements beside product
+events, and rules by retailer and by kind, so sales can be switched off. They join P5, P6 and P7, whose capstone requirements do
+not change.
+
+**26. What email cannot do (section 1).** It does not report every release, and says little about sizes or quiet restocks.
+The app says so where it shows an email source, and never calls it live stock. That is why the website path is kept.
+
+**27. Slices and scenarios.** P3 gains P3-04 and P3-05, which come before P3-02 and P3-03. P4 gains P4-05 and P4-06. Scenarios
+SCN-33 to SCN-48 say what correct means for email. Hours are not estimated again until P3 is finished.
 
 ## Considered and kept
 

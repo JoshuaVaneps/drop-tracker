@@ -14,6 +14,7 @@ The real app runs on EKS with real sign-in and private data stores.
 
 - Deploy web, API and worker
 - Cognito in place of the test issuer (S03)
+- The inbox's token in Secrets Manager, if Joshua wants the real inbox there. The capstones are shown with the fake one
 - Migrations, scaling, logs, alarms and a rollback
 
 ## Not in this milestone

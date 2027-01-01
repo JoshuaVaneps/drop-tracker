@@ -1,6 +1,8 @@
 # Drop Tracker
 
-Drop Tracker watches approved retailer pages and emails its owner when a new product appears or a size comes back in stock.
+Drop Tracker reads the release emails of clothing retailers and alerts its owner to drops, restocks and sales. It starts with
+Fabletics and Aniqi. Watching product pages is built too, and stays off until a retailer allows it.
+
 It is a personal project and an engineering portfolio: each part is built to prove one of 12 capstones, from strict
 TypeScript to Kubernetes on AWS.
 

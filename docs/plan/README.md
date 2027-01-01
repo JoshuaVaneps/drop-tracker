@@ -3,6 +3,9 @@
 The original 49-page plan is in [original/](original/), unchanged. It is split here so a session reads only what its brief names.
 **[CHANGES.md](CHANGES.md) wins wherever it disagrees with a section.** Read it once before relying on sections 3, 4, 13, 15 or 16.
 
+**The scope changed on 1 January 2027:** Fabletics and Aniqi, by email first. Changes 20 to 27 say what that alters in sections 0, 1,
+4 to 11 and 16. Ideas left for later are in [FUTURE.md](FUTURE.md).
+
 | Section | File | Covers |
 | --- | --- | --- |
 | 0 | [Overview and stack](00-overview.md) | Final stack, scope, effort |

@@ -8,7 +8,8 @@ A short brief. Write it in full, split into slices, when this milestone is next.
 
 ## Goal
 
-A real alert reaches one approved address, once.
+A real alert, from a real announcement, reaches one approved address, once. The address it goes to is not the inbox that is read,
+so alerts are never read back as news.
 
 ## Build
 
