@@ -17,7 +17,9 @@ The rules for who may touch what are in one migration, `roles_and_row_security`.
   transaction would hand one person's identity to the next.
 - **The worker never sees who people are.** It needs rules and addresses to send to, not names or sign-in ids, so it has no
   access to `profiles`.
-- **Some columns are closed too.** The API cannot write `verified_at`, so a bug there cannot make an address look proven.
+- **Some columns are closed too.** The API cannot write `verified_at`, so a bug there cannot make an address look proven. The
+  worker can record a result, but not change whose message it is.
+- **The role travels with the person.** Only an operator may ask for a scan. The API checks it, and so does the database.
 
 ## 3. What alternatives exist?
 
@@ -33,6 +35,10 @@ The rules for who may touch what are in one migration, `roles_and_row_security`.
   can run any SQL as the API.
 - `FORCE` applies to the table's owner too. Locally the owner is a superuser, which ignores that. In the cloud it will not
   be, so a migration that has to change people's rows must add a policy for itself, or it will change nothing, silently.
+- A query that runs for 4 seconds is stopped. That is deliberate. Before, the app gave up on a slow query while Postgres kept
+  working on it, and the connection went back to the pool **still acting for the last person**. The next query on it could see
+  that person's rows, and the next commit saved work they had been told had failed. All tests passed at the time. An
+  independent review found it.
 - The `events` table is not filtered by person. Which events someone may see is decided in P5.
 
 ## 5. How would I troubleshoot it?
@@ -44,13 +50,13 @@ result where you expected rows usually means the query ran outside `withActor()`
 `false`. Guess which tests fail and why, then run `pnpm test:integration`. Undo it with
 `git restore packages/db/src/actor.ts`.
 
-To look for yourself, open a session as the API does, with the port from `pnpm ports`:
+To look for yourself, open a session with the API's role:
 
 ```bash
-docker exec -it -e PGPASSWORD=local-only drop-tracker-postgres-1 psql -h 127.0.0.1 -U drop_tracker_api drop_tracker
+docker exec -it drop-tracker-postgres-1 psql -h 127.0.0.1 -U drop_tracker_api drop_tracker
 ```
 
-Run `select count(*) from watch_rules;`. After `pnpm db:seed` there are two, but you will see zero.
+Run `select count(*) from watch_rules;`. After `pnpm db:seed` there are two, but you will see zero. (Inside the container no password is asked for. From outside it is.)
 
 ## 6. What should I understand independently of this project?
 

@@ -10,9 +10,15 @@ Commits and CI runs are added when the pull request has run. The tests are in `p
 | The user does not leak to the next query on a reused connection        | "leaves nothing behind for the next query on the same connection"                |        |        |
 | App roles are not owners and cannot bypass row security                | "neither role is powerful, belongs to another role, or owns anything"            |        |        |
 | Each role has exactly the grants it should                             | "the grants are exactly these"                                                   |        |        |
+| A hanging query does not leave its person on the connection            | "a query that hangs is stopped, and its connection goes back clean"              |        |        |
+| Only an operator can ask for a scan, in the database too               | "only an operator can ask for a scan, or see those they asked for"               |        |        |
 
-Five protections were also broken on purpose, one at a time. Four were noticed by the first version of the tests. The fifth,
-two sign-in issuers that use the same subject id, was not, so a test was added that notices it.
+These were also broken on purpose, one at a time: the one-transaction limit on the user id, the policy on watch rules, row
+security on attempts, the closed `verified_at` column, and the issuer in the profile policy. The last one was not noticed at
+first, so a test was added.
+
+Two independent reviews then found a leak between people after a query that hangs, untested worker policies, and requests the
+API could forge. Each got a test that failed before its fix.
 
 ## What this does not show
 

@@ -30,7 +30,11 @@ const OWNER_OF = {
 } as const
 const TABLES = Object.entries(OWNER_OF)
 
-const as = (user: SampleUser) => ({ issuer: SAMPLE_ISSUER, subject: user.subject })
+const as = (user: SampleUser, roles = ['USER', 'OPERATOR']) => ({
+  issuer: SAMPLE_ISSUER,
+  subject: user.subject,
+  roles,
+})
 const DENIED = /permission denied/
 const POLICY = /row-level security/
 
@@ -164,8 +168,26 @@ describe('ARCH-5 withActor()', () => {
     }
   })
 
+  test('a query that hangs is stopped, and its connection goes back clean', { timeout: 40_000 }, async () => {
+    const single = createDatabase(address('API_DATABASE_URL'), { maxConnections: 1 })
+    try {
+      const hang = withActor(single, as(sample.ada), async (tx) => {
+        await tx[client].watchRule.update({ where: { id: sample.ada.ruleId }, data: { sizes: ['XS'] } })
+        await tx[client].$queryRaw`select pg_sleep(18)::text`
+      })
+      await expect(hang).rejects.toThrow()
+      // Still inside Ada's transaction, this would count her rule, and Ben's commit would save her failed change.
+      expect(await single[client].watchRule.count()).toBe(0)
+      await withActor(single, as(sample.ben), (tx) => tx[client].watchRule.count())
+      const rule = await owner.prisma.watchRule.findUniqueOrThrow({ where: { id: sample.ada.ruleId } })
+      expect(rule.sizes).not.toEqual(['XS'])
+    } finally {
+      await single.close()
+    }
+  })
+
   test('makes one profile for a new person, even when their first requests arrive together', async () => {
-    const actor = { issuer: SAMPLE_ISSUER, subject: `new-${randomUUID()}` }
+    const actor = { issuer: SAMPLE_ISSUER, subject: `new-${randomUUID()}`, roles: [] }
     const ids = await Promise.all(
       Array.from({ length: 5 }, () => withActor(api, actor, (tx) => Promise.resolve(tx.userId))),
     )
@@ -197,8 +219,8 @@ describe('ARCH-5 withActor()', () => {
   })
 
   test.each([
-    ['issuer', { issuer: '', subject: 'x' }],
-    ['subject', { issuer: 'x', subject: '' }],
+    ['issuer', { issuer: '', subject: 'x', roles: [] }],
+    ['subject', { issuer: 'x', subject: '', roles: [] }],
   ])('refuses an actor with no %s', async (_, actor) => {
     await expect(withActor(api, actor, () => Promise.resolve(1))).rejects.toThrow(/needs an issuer/)
   })
@@ -255,7 +277,7 @@ describe('BE-01 each database role can do its job and no more', () => {
     expect(grants('drop_tracker_api')).toEqual({
       colorways: 'SELECT',
       events: 'SELECT',
-      manual_scan_requests: 'SELECT INSERT',
+      manual_scan_requests: 'SELECT INSERT*',
       monitors: 'SELECT',
       notification_attempts: 'SELECT',
       notification_channels: 'SELECT INSERT* UPDATE* DELETE',
@@ -264,24 +286,24 @@ describe('BE-01 each database role can do its job and no more', () => {
       profiles: 'SELECT INSERT* UPDATE*',
       retailers: 'SELECT',
       sources: 'SELECT',
-      test_delivery_requests: 'SELECT INSERT',
+      test_delivery_requests: 'SELECT INSERT*',
       variants: 'SELECT',
       watch_rules: 'SELECT INSERT UPDATE DELETE',
     })
     expect(grants('drop_tracker_worker')).toEqual({
       colorways: 'SELECT INSERT UPDATE',
       events: 'SELECT INSERT',
-      manual_scan_requests: 'SELECT UPDATE',
+      manual_scan_requests: 'SELECT UPDATE*',
       monitor_seen: 'SELECT INSERT UPDATE',
       monitors: 'SELECT UPDATE*',
-      notification_attempts: 'SELECT INSERT UPDATE',
+      notification_attempts: 'SELECT INSERT UPDATE*',
       notification_channels: 'SELECT',
-      notification_deliveries: 'SELECT INSERT UPDATE',
+      notification_deliveries: 'SELECT INSERT UPDATE*',
       products: 'SELECT INSERT UPDATE',
       retailers: 'SELECT',
       scan_runs: 'SELECT INSERT UPDATE',
       sources: 'SELECT',
-      test_delivery_requests: 'SELECT UPDATE',
+      test_delivery_requests: 'SELECT UPDATE*',
       variants: 'SELECT INSERT UPDATE',
       watch_rules: 'SELECT',
       worker_heartbeats: 'SELECT INSERT UPDATE',
@@ -304,6 +326,86 @@ describe('BE-01 each database role can do its job and no more', () => {
     )
     await expect(change).rejects.toThrow(DENIED)
     await expect(api[client].event.deleteMany()).rejects.toThrow(DENIED)
+  })
+
+  test('only an operator can ask for a scan, or see those they asked for', async () => {
+    const data = { operatorId: sample.ada.id, monitorId: sample.monitorId }
+    for (const roles of [[], ['USER'], ['operator']]) {
+      const ada = as(sample.ada, roles)
+      const ask = withActor(api, ada, (tx) => tx[client].manualScanRequest.create({ data }))
+      await expect(ask).rejects.toThrow(POLICY)
+      expect(await withActor(api, ada, (tx) => tx[client].manualScanRequest.count())).toBe(0)
+    }
+    const made = await withActor(api, as(sample.ada, ['OPERATOR']), (tx) =>
+      tx[client].manualScanRequest.create({ data }),
+    )
+    await owner.prisma.manualScanRequest.delete({ where: { id: made.id } })
+  })
+
+  test('a request starts now and unanswered, whatever the API says', async () => {
+    const { id, channelId } = sample.ada
+    const testSend = { userId: id, channelId, expiresAt: new Date() }
+    const scan = { operatorId: id, monitorId: sample.monitorId }
+    const longAgo = new Date('2020-01-01')
+    const ok = await withActor(api, as(sample.ada), (tx) =>
+      tx[client].testDeliveryRequest.create({ data: testSend }),
+    )
+    await owner.prisma.testDeliveryRequest.delete({ where: { id: ok.id } })
+
+    const refused = [
+      (tx: Prisma.TransactionClient) =>
+        tx.testDeliveryRequest.create({ data: { ...testSend, state: 'SENT' } }),
+      (tx: Prisma.TransactionClient) =>
+        tx.testDeliveryRequest.create({ data: { ...testSend, createdAt: longAgo } }),
+      (tx: Prisma.TransactionClient) =>
+        tx.testDeliveryRequest.create({ data: { ...testSend, providerId: 'forged' } }),
+      (tx: Prisma.TransactionClient) => tx.manualScanRequest.create({ data: { ...scan, status: 'DONE' } }),
+      (tx: Prisma.TransactionClient) =>
+        tx.manualScanRequest.create({ data: { ...scan, requestedAt: longAgo } }),
+      (tx: Prisma.TransactionClient) => tx.manualScanRequest.create({ data: { ...scan, result: 'forged' } }),
+    ]
+    for (const attempt of refused) {
+      await expect(withActor<unknown>(api, as(sample.ada), (tx) => attempt(tx[client]))).rejects.toThrow(
+        /row-level security|permission denied/,
+      )
+    }
+  })
+
+  test.each(TABLES.filter(([table]) => table !== 'profiles'))(
+    "the worker sees everyone's rows in %s",
+    async (table, ownerColumn) => {
+      const rows = await worker[client].$queryRaw<{ owner: string }[]>(
+        Prisma.sql`select ${Prisma.raw(ownerColumn)} as owner from ${Prisma.raw(table)}`,
+      )
+      expect(rows.map((r) => r.owner)).toEqual(expect.arrayContaining([sample.ada.id, sample.ben.id]))
+    },
+  )
+
+  test('the worker can send and record, and cannot hand a message to another person', async () => {
+    const { ada, ben } = sample
+    const delivery = { where: { id: ada.deliveryId } }
+    const undo = new Error('undo')
+    const work = worker[client].$transaction(async (tx) => {
+      const attempt = { deliveryId: ada.deliveryId, attemptNo: 2, startedAt: new Date() }
+      const { id } = await tx.notificationAttempt.create({ data: attempt })
+      const changed = [
+        await tx.notificationAttempt.updateMany({ where: { id }, data: { outcome: 'ACCEPTED' } }),
+        await tx.notificationDelivery.updateMany({ ...delivery, data: { attemptCount: 2, lastError: 'x' } }),
+        await tx.testDeliveryRequest.updateMany({ where: { userId: ada.id }, data: { providerId: 'x' } }),
+        await tx.manualScanRequest.updateMany({ where: { operatorId: ada.id }, data: { result: 'x' } }),
+      ]
+      expect(changed.map((c) => c.count)).toEqual([1, 1, 1, 1])
+      throw undo
+    })
+    await expect(work).rejects.toThrow(undo)
+
+    const handOver = { userId: ben.id, channelId: ben.channelId }
+    const scans = { operatorId: ben.id }
+    await expect(
+      worker[client].notificationDelivery.updateMany({ ...delivery, data: handOver }),
+    ).rejects.toThrow(DENIED)
+    await expect(worker[client].testDeliveryRequest.updateMany({ data: handOver })).rejects.toThrow(DENIED)
+    await expect(worker[client].manualScanRequest.updateMany({ data: scans })).rejects.toThrow(DENIED)
   })
 
   test("the worker reads everyone's rules, but not who they are, and changes none", async () => {

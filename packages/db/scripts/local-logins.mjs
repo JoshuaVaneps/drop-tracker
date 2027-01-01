@@ -3,7 +3,8 @@
 import pg from 'pg'
 
 const url = new URL(process.argv[2] ?? 'missing:')
-if (url.hostname !== '127.0.0.1') {
+// Query parameters could name another host, which the driver would prefer.
+if (url.hostname !== '127.0.0.1' || url.search) {
   console.error('Only a database on 127.0.0.1 gets the local password.')
   process.exit(1)
 }
