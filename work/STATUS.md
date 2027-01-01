@@ -2,7 +2,7 @@
 
 A snapshot, rewritten at each handoff. History is in git.
 
-**Now:** P3-04 is built and waits for its two pull requests. The scope is Fabletics and Aniqi, by email first (`docs/plan/CHANGES.md`, 20 to 30).
+**Now:** P3-04 is built and in pull request 12. The scope is Fabletics and Aniqi, by email first (`docs/plan/CHANGES.md`, 20 to 30).
 
 | Item                                         | State                                                                                                                                     |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |

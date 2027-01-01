@@ -3,18 +3,18 @@
 The tests are in `packages/adapters/src/mail` and `packages/testing/src/fake-inbox.test.ts`. The contract tests in `read-mail.test.ts`
 run once for every retailer reader.
 
-| Criterion                                                                   | Test or command                                                         | Commit  | CI run     |
-| --------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------- | ---------- |
-| Mail from others is not opened (SCN-36)                                     | `gate.test.ts`, `read-mail.test.ts`                                     | pending | pending    |
-| An unknown layout is reported (SCN-37)                                      | `read-mail.test.ts`                                                     | pending | pending    |
-| A doubtful date stays unknown (SCN-39)                                      | `dates.test.ts`                                                         | pending | pending    |
-| A time with a zone is exact, and a day stays a day (SCN-40)                 | `dates.test.ts`                                                         | pending | pending    |
-| No link or image is requested (SCN-44)                                      | `read-mail.test.ts`                                                     | pending | pending    |
-| Orders, cart reminders and personal codes announce nothing (SCN-47, SCN-50) | `read-mail.test.ts`                                                     | pending | pending    |
-| A forged signature result is not believed                                   | `SEC-1` tests in `gate.test.ts`                                         | pending | pending    |
-| A huge, deep or wrongly encoded mail ends safely                            | `ARCH-3` tests in `message.test.ts`                                     | pending | pending    |
-| Hidden text and foreign links do not reach an announcement                  | `message.test.ts`, `read-mail.test.ts`                                  | pending | pending    |
-| The real samples are read correctly                                         | `node packages/adapters/scripts/read-samples.mjs`, on Joshua's computer | pending | local only |
+| Criterion                                                                   | Test or command                                                         | Commit  | CI run                                                                             |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------- |
+| Mail from others is not opened (SCN-36)                                     | `gate.test.ts`, `read-mail.test.ts`                                     | 7c352dd | [PR 12 run](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53206273132) |
+| An unknown layout is reported (SCN-37)                                      | `read-mail.test.ts`                                                     | 7c352dd | [PR 12 run](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53206273132) |
+| A doubtful date stays unknown (SCN-39)                                      | `dates.test.ts`                                                         | 7c352dd | [PR 12 run](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53206273132) |
+| A time with a zone is exact, and a day stays a day (SCN-40)                 | `dates.test.ts`                                                         | 7c352dd | [PR 12 run](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53206273132) |
+| No link or image is requested (SCN-44)                                      | `read-mail.test.ts`                                                     | 7c352dd | [PR 12 run](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53206273132) |
+| Orders, cart reminders and personal codes announce nothing (SCN-47, SCN-50) | `read-mail.test.ts`                                                     | 7c352dd | [PR 12 run](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53206273132) |
+| A forged signature result is not believed                                   | `SEC-1` tests in `gate.test.ts`                                         | 7c352dd | [PR 12 run](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53206273132) |
+| A huge, deep or wrongly encoded mail ends safely                            | `ARCH-3` tests in `message.test.ts`                                     | 7c352dd | [PR 12 run](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53206273132) |
+| Hidden text and foreign links do not reach an announcement                  | `message.test.ts`, `read-mail.test.ts`                                  | 7c352dd | [PR 12 run](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53206273132) |
+| The real samples are read correctly                                         | `node packages/adapters/scripts/read-samples.mjs`, on Joshua's computer | c4e73b9 | local only                                                                         |
 
 ## The real samples
 
