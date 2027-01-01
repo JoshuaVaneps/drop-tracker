@@ -90,7 +90,7 @@
         {
           "in": ["apps/**", "packages/**"],
           "except": ["packages/adapters/**"],
-          "imports": ["@googleapis/gmail", "googleapis", "mailparser"],
+          "imports": ["@googleapis/gmail", "googleapis", "mailparser", "postal-mime"],
           "message": "reading mail outside packages/adapters"
         }
       ]

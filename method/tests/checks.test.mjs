@@ -43,6 +43,12 @@ const BOUNDARIES = [
     "import { gmail } from '@googleapis/gmail'",
     "import { Queue } from 'bullmq'",
   ],
+  [
+    'ARCH-3',
+    'apps/worker/src/d.ts',
+    "import PostalMime from 'postal-mime'",
+    "import { readMessage } from '@drop-tracker/adapters'",
+  ],
   ['ARCH-4', 'packages/domain/src/a.ts', 'const t = Date.now()', 'const t = now'],
   ['ARCH-4', 'packages/domain/src/b.ts', "const r = await fetch('/x')", 'const r = prefetched'],
   ['ARCH-4', 'packages/domain/src/c.ts', 'const x: any = 1', 'const x: unknown = 1'],
