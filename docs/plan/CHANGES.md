@@ -203,6 +203,24 @@ a longer first wait, one failure would make every "out of stock" too old, and th
 
 ## Estimates
 
-The 155 to 296 hours assume a person doing the implementation. Agent-led work will change that split, and your review,
-approvals and AWS waiting time will not shrink the same way. Learning time (change 18) is extra. Re-estimate from
-actual results after P3. The AWS cost ranges are the plan's own and have not been re-priced; that happens before P11.
+The plan's 155 to 296 hours assume a person doing the implementation. P3 is the first milestone that can be measured, from the times in git:
+
+| Slice | From the previous merge to its evidence |
+| --- | --- |
+| P3-01 | 29 minutes |
+| P3-04 | 50 minutes, without the wait for its library pull request |
+| P3-05 | 39 minutes |
+| P3-02 | 17 minutes, up to its last fix |
+| P3-03 | 38 minutes |
+
+That is about 3 hours of agent work, with reviews and fixes, where the plan says 10 to 20. The whole milestone took about 10 hours from
+its first merge to its last, so most of the time was not building.
+
+| What is left | The plan | Now expected |
+| --- | --- | --- |
+| P4 to P9, local software | 62 to 114 hours | 10 to 35 hours of agent work. One milestone is thin evidence, so the range is wide |
+| P6-01, the design in Figma | not in the plan | Not measured. It depends on how many rounds Joshua wants |
+| P10 to P15, containers, AWS and the deck | 62 to 120 hours | Kept. Nothing like it has been measured, and AWS has waiting times of its own |
+| Joshua's reviews, approvals and learning | extra | Not measured, and likely to decide the end date |
+
+Estimate again after P4, and before P11, together with the AWS cost ranges. Those are the plan's own and have not been re-priced.
