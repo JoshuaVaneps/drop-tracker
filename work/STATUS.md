@@ -2,14 +2,15 @@
 
 A snapshot, rewritten at each handoff. History is in git.
 
-**Now:** P3-05 is merged. P3-02 is built and waits for its pull request. The scope is Fabletics and Aniqi, by email first (`docs/plan/CHANGES.md`, 20 to 32).
+**Now:** P3-03, the last slice of P3, is built and waits for its pull request. The scope is Fabletics and Aniqi, by email first (`docs/plan/CHANGES.md`, 20 to 33).
 
 | Item                                         | State                                                                                                                                     |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | P1                                           | Built and merged. Open until Joshua writes "In my own words" and takes the assessment                                                     |
 | P2: schema, row-level security, token checks | Built and merged. Open until Joshua writes "In my own words" for each slice, has the row-level security session, and takes the assessment |
+| P3: email and page reading, event rules      | Built. Open until P3-03 is merged, Joshua writes "In my own words" for each slice, and the milestone is closed                            |
 
-**Next:** P3-03, safe fetching and the fake retailer's adapter. What P3-02 leaves for later slices is in `work/P3-02/evidence.md`.
+**Next:** close P3 (presentation items, new estimates, the assessment), then P4. What P3 leaves for it is in the `evidence.md` of each slice.
 
 **Waiting for Joshua**
 

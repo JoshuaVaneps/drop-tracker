@@ -41,12 +41,30 @@ describe('S01 the fake retailer', () => {
     ['challenge', 200, 'robot'],
     ['malformed', 200, 'data-product=""'],
     ['empty', 200, 'data-total="0"'],
+    ['other-country', 200, 'lang="de-DE"'],
+    ['foreign-link', 200, 'elsewhere.example'],
+    ['tracking-link', 200, 'utm_id'],
   ])('can fail as "%s"', async (mode, status, text) => {
     shop.setMode(mode)
     const result = await read()
     expect(result.status).toBe(status)
     expect(result.html).toContain(text)
     expect(result.headers.get('retry-after')).toBe(mode === 'rate-limited' ? '120' : null)
+  })
+
+  test('says when nothing changed', async () => {
+    const etag = (await read()).headers.get('etag') ?? ''
+    const again = async () =>
+      (await fetch(`${shop.url}/new-arrivals`, { headers: { 'if-none-match': etag } })).status
+    expect(await again()).toBe(304)
+    shop.setStock('P0001', 'C01', 'L', 'in')
+    expect(await again()).toBe(200)
+  })
+
+  test('can send a visitor to another site', async () => {
+    shop.setMode('moved-away')
+    const { status, headers } = await fetch(`${shop.url}/new-arrivals`, { redirect: 'manual' })
+    expect([status, headers.get('location')]).toEqual([302, 'https://elsewhere.example/new-arrivals'])
   })
 
   test('can be too slow to wait for', async () => {

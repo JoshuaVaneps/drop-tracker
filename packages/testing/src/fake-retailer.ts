@@ -1,5 +1,6 @@
-import { createServer } from 'node:http'
-import type { ServerResponse } from 'node:http'
+import { createHash } from 'node:crypto'
+import { createServer, request } from 'node:http'
+import type { ClientRequest, IncomingMessage, RequestOptions, ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
 
 // STUB(S01) A retailer that exists only on this machine. Tests change its catalog and make it fail on demand.
@@ -15,7 +16,18 @@ export interface FakeProduct {
 }
 /** How the site behaves: normally, or in one of the ways section 12 of the plan says it can fail. */
 export type Mode =
-  'ok' | 'error' | 'rate-limited' | 'forbidden' | 'challenge' | 'malformed' | 'empty' | 'slow'
+  | 'ok'
+  | 'error'
+  | 'rate-limited'
+  | 'forbidden'
+  | 'challenge'
+  | 'malformed'
+  | 'empty'
+  | 'slow'
+  | 'other-country'
+  | 'moved-away'
+  | 'foreign-link'
+  | 'tracking-link'
 
 export interface FakeRetailer {
   readonly url: string
@@ -74,6 +86,7 @@ export async function startFakeRetailer({ port = 0, slowMs = 30_000 } = {}): Pro
     res.writeHead(status, { 'content-type': 'text/html; charset=utf-8', ...headers }).end(body)
   }
 
+  const html = () => listing(products, 1)
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://fake.invalid')
     requests.push(url.pathname + url.search)
@@ -82,7 +95,10 @@ export async function startFakeRetailer({ port = 0, slowMs = 30_000 } = {}): Pro
       return
     }
     const normal = () => {
-      send(res, 200, listing(products, Math.max(1, Number(url.searchParams.get('page')) || 1)))
+      const body = listing(products, Math.max(1, Number(url.searchParams.get('page')) || 1))
+      const etag = `"${createHash('sha256').update(body).digest('hex').slice(0, 16)}"`
+      if (req.headers['if-none-match'] === etag) res.writeHead(304, { etag }).end()
+      else send(res, 200, body, { etag })
     }
     switch (mode) {
       case 'ok':
@@ -105,6 +121,18 @@ export async function startFakeRetailer({ port = 0, slowMs = 30_000 } = {}): Pro
         break
       case 'empty':
         send(res, 200, listing([], 1))
+        break
+      case 'other-country':
+        send(res, 200, html().replace('lang="en-US"', 'lang="de-DE"'))
+        break
+      case 'moved-away':
+        send(res, 302, '', { location: 'https://elsewhere.example/new-arrivals' })
+        break
+      case 'foreign-link':
+        send(res, 200, html().replace('href="/p/', 'href="https://elsewhere.example/p/'))
+        break
+      case 'tracking-link':
+        send(res, 200, html().replaceAll('?color=', '?utm_id=reader-7&color='))
         break
       case 'slow':
         setTimeout(normal, slowMs).unref()
@@ -139,3 +167,15 @@ export async function startFakeRetailer({ port = 0, slowMs = 30_000 } = {}): Pro
       }),
   }
 }
+
+/**
+ * Leads every host to a server on this machine, for code that only accepts public https addresses. `addresses` is what looking up the
+ * name gives; nothing is ever sent there.
+ */
+export const networkTo = (url: string, addresses: readonly string[] = ['93.184.215.14']) => ({
+  resolve: () => Promise.resolve(addresses),
+  request(options: RequestOptions, onResponse: (response: IncomingMessage) => void): ClientRequest {
+    const { hostname, port } = new URL(url)
+    return request({ ...options, protocol: 'http:', hostname, port, lookup: undefined }, onResponse)
+  },
+})

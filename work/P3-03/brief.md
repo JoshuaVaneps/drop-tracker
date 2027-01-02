@@ -1,6 +1,6 @@
 # P3-03 Safe fetching and the fake retailer's adapter
 
-Status: planned
+Status: in-progress
 Capstones: FE-01
 Read: `docs/plan/07-monitoring.md` (fetch pipeline), `docs/plan/11-security.md`, `method/adr/0006-current-html-parsers.md`
 

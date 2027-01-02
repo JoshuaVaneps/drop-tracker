@@ -94,6 +94,7 @@ describe('BE-01 migrations', () => {
       notification_deliveries_attempts_check: 'CHECK ((attempt_count >= 0))',
       notification_deliveries_due_check: `CHECK (((state <> 'PENDING'::"DeliveryState") OR (next_attempt_at IS NOT NULL)))`,
       notification_deliveries_lease_check: lease,
+      sources_approval_check: 'CHECK (((NOT active) OR (policy_checked_at IS NOT NULL)))',
       sources_interval_check: 'CHECK ((min_interval_seconds >= 60))',
       test_delivery_requests_lease_check: lease,
       variants_currency_check: "CHECK ((currency ~ '^[A-Z]{3}$'::text))",
@@ -255,6 +256,15 @@ describe('BE-01 the database refuses bad values', () => {
   ])('%s', async (_, attempt) => {
     await expect(attempt()).rejects.toThrow(/check constraint|_check/i)
   })
+})
+
+test('SCN-48 a website cannot be switched on before its approval is recorded', async () => {
+  const { sourceId: id } = await prisma.monitor.findUniqueOrThrow({ where: { id: sample.monitorId } })
+  const change = (data: object) => prisma.source.update({ where: { id }, data })
+  await expect(change({ active: true })).rejects.toThrow(/sources_approval_check/)
+  await expect(change({ active: true, policyCheckedAt: seen })).resolves.toBeDefined()
+  await expect(change({ policyCheckedAt: null })).rejects.toThrow(/sources_approval_check/)
+  await change({ active: false, policyCheckedAt: null })
 })
 
 describe('BE-01 rows that belong together', () => {
