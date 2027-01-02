@@ -1,6 +1,6 @@
 # P3 Domain and monitoring
 
-Status: planned
+Status: in-progress
 Capstones: FE-01
 Read: `docs/plan/07-monitoring.md`, `docs/plan/CHANGES.md` (2, 6, 20 to 27), `method/adr/0008-retailer-email-first.md`
 
