@@ -1,6 +1,6 @@
 # P3-02 Event rules for product pages
 
-Status: planned
+Status: in-progress
 Capstones: FE-01
 Read: `docs/plan/07-monitoring.md` (event rules and idempotency), `work/scenarios.json`
 
@@ -13,9 +13,11 @@ worse than late ones, so doubt never becomes an event.
 
 ## Build
 
-- `diff(known, scan, now)` in `packages/domain`: no reading, no writing, no clock.
+- `compareScan(scan, known, settings)` in `packages/domain`: no reading, no writing, no clock. The time is the one of the scan, because
+  that is when the page said it.
 - The freshness limit for an out-of-stock state, as a setting passed in.
-- Builders in `packages/testing` for known states and scans, so each test shows only what matters.
+- Builders in `packages/testing` for scans, so each test shows only what matters. A known state is made by comparing earlier scans, so
+  no test starts from a state that could not exist.
 
 ## Prove
 

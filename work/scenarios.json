@@ -4,79 +4,79 @@
     {
       "id": "SCN-01",
       "behavior": "the first complete scan of a source saves a baseline and creates no event",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-02"
     },
     {
       "id": "SCN-02",
       "behavior": "the same complete scan twice changes nothing",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-02"
     },
     {
       "id": "SCN-03",
       "behavior": "a product identity not seen before, after the baseline, creates one new-product event",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-02"
     },
     {
       "id": "SCN-04",
       "behavior": "unknown to in stock is not a restock",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-02"
     },
     {
       "id": "SCN-05",
       "behavior": "confirmed out of stock to confirmed in stock, for the same variant, creates one restock event and raises its revision",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-02"
     },
     {
       "id": "SCN-06",
       "behavior": "a new stable color on a known product creates one new-color event",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-02"
     },
     {
       "id": "SCN-07",
       "behavior": "a new product with several colors creates one new-product event and no color events",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-02"
     },
     {
       "id": "SCN-08",
       "behavior": "a reordered or renamed item updates its details and creates no event",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-02"
     },
     {
       "id": "SCN-09",
       "behavior": "an item absent from a scan, or a partial scan, never becomes out of stock or deleted",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-02"
     },
     {
       "id": "SCN-10",
       "behavior": "an out-of-stock state that is too old does not lead to a restock event",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-02"
     },
     {
       "id": "SCN-11",
       "behavior": "a size never seen before, or a source without reliable sizes, does not create a restock event",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-02"
     },
     {
       "id": "SCN-12",
       "behavior": "a second real restock of the same variant creates a second event",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-02"
     },
     {
       "id": "SCN-13",
       "behavior": "a product already known from another source gets a source membership and no second new-product event",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-02"
     },
     {
