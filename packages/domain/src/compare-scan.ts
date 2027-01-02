@@ -26,6 +26,8 @@ export interface KnownColor {
   imageUrl?: string | undefined
   firstSeenAt: string
   lastSeenAt: string
+  /** Whether a complete scan of this source has listed it under this id. */
+  isListedHere: boolean
   variants: readonly KnownVariant[]
 }
 
@@ -36,8 +38,6 @@ export interface KnownProduct {
   category?: string | undefined
   firstSeenAt: string
   lastSeenAt: string
-  /** Whether a complete scan of this source has listed it, so that we know which colors it has there. */
-  isListedHere: boolean
   colors: readonly KnownColor[]
 }
 
@@ -92,22 +92,26 @@ export function compareScan(
     seen: Observation['variants'][number],
     was: KnownVariant | undefined,
   ): { variant: KnownVariant; isRestock: boolean } {
-    // Read again, read late, or listed twice on the page.
-    if (was && !isAfter(was.lastObservedAt)) return { variant: was, isRestock: false }
+    const isNewer = !was || isAfter(was.lastObservedAt)
     const variant: KnownVariant = {
+      externalVariantId: seen.externalVariantId,
       availability: 'UNKNOWN',
       revision: 0,
-      ...was,
-      externalVariantId: seen.externalVariantId,
-      sizeLabel: seen.sizeLabel ?? was?.sizeLabel,
       lastObservedAt: at,
-      ...(seen.priceMinor !== undefined && { priceMinor: seen.priceMinor, currency: seen.currency }),
+      ...was,
+      ...(isNewer && {
+        lastObservedAt: at,
+        sizeLabel: seen.sizeLabel ?? was?.sizeLabel,
+        ...(seen.priceMinor !== undefined && { priceMinor: seen.priceMinor, currency: seen.currency }),
+      }),
     }
     const isChange = variant.availability !== 'UNKNOWN' && variant.availability !== seen.availability
     const isConfirmed =
       scan.complete &&
       hasReliableStock &&
       seen.availability !== 'UNKNOWN' &&
+      // Against the last certain state, and not the last look: a look that learned nothing must not block one that did.
+      (was?.lastConfirmedAt === undefined || isAfter(was.lastConfirmedAt)) &&
       // A change that we may not tell is left for the source that may, or nobody would ever hear of it.
       (mayTell || !isChange)
     if (!isConfirmed) return { variant, isRestock: false }
@@ -130,41 +134,68 @@ export function compareScan(
   const products = new Map(before)
   // A page may list a product more than once, for example once for each color.
   for (const item of scan.items) {
-    const { externalProductId } = item
-    const externalColorId = item.externalColorId ?? null
+    const { externalProductId, externalColorId } = item
     const earlier = before.get(externalProductId)
     const product = products.get(externalProductId)
-    if (!product && mayTell) events.push({ type: 'NEW_PRODUCT', externalProductId })
-
-    const colors = new Map((product?.colors ?? []).map((color) => [color.externalColorId, color]))
-    const color = colors.get(externalColorId)
-    // A source that only now gives ids to its colors shows us no new ones.
-    const knowsItsColors =
-      earlier?.isListedHere === true && earlier.colors.some((one) => one.externalColorId !== null)
-    if (!color && externalColorId !== null && mayTell && knowsItsColors) {
-      events.push({ type: 'NEW_COLORWAY', externalProductId, externalColorId })
+    // What a partial scan may not tell, it does not store either. The sources share what is known, so it would silence the others.
+    if (!product) {
+      if (mayTell) events.push({ type: 'NEW_PRODUCT', externalProductId })
+      else if (!scan.complete) continue
     }
 
-    const variants = new Map((color?.variants ?? []).map((variant) => [variant.externalVariantId, variant]))
+    const colors = new Map((product?.colors ?? []).map((color) => [color.externalColorId, color]))
+    if (externalColorId !== undefined && !colors.has(externalColorId)) {
+      // Only then is a color new, and not just new to this source.
+      const knowsItsColors =
+        earlier?.colors.some((one) => one.isListedHere && one.externalColorId !== null) === true &&
+        isAfter(earlier.firstSeenAt)
+      if (mayTell && knowsItsColors) events.push({ type: 'NEW_COLORWAY', externalProductId, externalColorId })
+      else if (earlier && !scan.complete) continue
+    }
+    const colorOf = (id: string | null): KnownColor =>
+      colors.get(id) ?? {
+        externalColorId: id,
+        firstSeenAt: at,
+        lastSeenAt: at,
+        isListedHere: false,
+        variants: [],
+      }
+
     for (const seen of item.variants) {
       const { externalVariantId } = seen
-      const { variant, isRestock } = compareVariant(seen, variants.get(externalVariantId))
-      variants.set(externalVariantId, variant)
+      // A page without color ids may show a size that another page shows with one. Kept twice, it would come back twice.
+      const homes = [...colors.values()].filter(
+        (one) => one.externalColorId !== null && findVariant(one, externalVariantId),
+      )
+      const home = homes.length === 1 ? homes[0]?.externalColorId : undefined
+      const color = colorOf(externalColorId ?? home ?? null)
+      const was = findVariant(color, externalVariantId)
+      const { variant, isRestock } = compareVariant(seen, was)
+      const variants = was
+        ? color.variants.map((one) => (one === was ? variant : one))
+        : [...color.variants, variant]
+      colors.set(color.externalColorId, { ...color, variants })
       if (isRestock) {
-        const { revision } = variant
-        events.push({ type: 'RESTOCK', externalProductId, externalColorId, externalVariantId, revision })
+        events.push({
+          type: 'RESTOCK',
+          externalProductId,
+          externalColorId: color.externalColorId,
+          externalVariantId,
+          revision: variant.revision,
+        })
       }
     }
 
-    if (externalColorId !== null || item.variants.length > 0) {
-      const isNewer = !color || isAfter(color.lastSeenAt)
-      colors.set(externalColorId, {
-        externalColorId,
-        label: (isNewer ? item.color : undefined) ?? color?.label,
-        imageUrl: (isNewer ? item.imageUrl : undefined) ?? color?.imageUrl,
-        firstSeenAt: color?.firstSeenAt ?? at,
+    const ownId = externalColorId ?? null
+    if (ownId !== null || colors.has(ownId)) {
+      const color = colorOf(ownId)
+      const isNewer = Date.parse(at) >= Date.parse(color.lastSeenAt)
+      colors.set(ownId, {
+        ...color,
+        label: (isNewer ? item.color : undefined) ?? color.label,
+        imageUrl: (isNewer ? item.imageUrl : undefined) ?? color.imageUrl,
         lastSeenAt: isNewer ? at : color.lastSeenAt,
-        variants: [...variants.values()],
+        isListedHere: scan.complete || color.isListedHere,
       })
     }
     const isNewer = !product || isAfter(product.lastSeenAt)
@@ -175,7 +206,6 @@ export function compareScan(
       category: (isNewer ? item.category : undefined) ?? product?.category,
       firstSeenAt: product?.firstSeenAt ?? at,
       lastSeenAt: isNewer ? at : product.lastSeenAt,
-      isListedHere: scan.complete || (product?.isListedHere ?? false),
       colors: [...colors.values()],
     })
   }
@@ -187,3 +217,6 @@ export function compareScan(
     events,
   }
 }
+
+const findVariant = (color: KnownColor, externalVariantId: string): KnownVariant | undefined =>
+  color.variants.find((one) => one.externalVariantId === externalVariantId)

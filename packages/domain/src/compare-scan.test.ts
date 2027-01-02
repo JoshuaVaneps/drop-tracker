@@ -338,13 +338,19 @@ describe('SCN-13 a product another source already showed', () => {
   const elsewhere = (items: Item[], baselineAt?: string): KnownCatalog => {
     const first = page()
     first.scan(items)
-    return { baselineAt, products: first.state().products.map((one) => ({ ...one, isListedHere: false })) }
+    const unlisted = first.state().products.map((one) => ({
+      ...one,
+      colors: one.colors.map((color) => ({ ...color, isListedHere: false })),
+    }))
+    return { baselineAt, products: unlisted }
   }
 
   test('is listed here from now on, and neither it nor its other colors are news', () => {
     const { scan, state } = page({ known: elsewhere([P1], time(0)) })
     expect(scan([P1, color('C2')], { n: 1 })).toEqual([])
-    expect(state().products).toMatchObject([{ isListedHere: true, firstSeenAt: time(0) }])
+    expect(state().products).toMatchObject([
+      { firstSeenAt: time(0), colors: [{ isListedHere: true }, { isListedHere: true }] },
+    ])
     expect(types(scan([P1, color('C3')]))).toEqual(['NEW_COLORWAY'])
   })
 
@@ -354,6 +360,107 @@ describe('SCN-13 a product another source already showed', () => {
     expect(size()).toMatchObject({ availability: 'OUT_OF_STOCK', revision: 0, lastConfirmedAt: time(0) })
     expect(types(scan([sizes({ M: 'IN_STOCK' })]))).toEqual(['RESTOCK'])
   })
+})
+
+/** Two pages of one retailer. They share what is known, and each has its own baseline and its own list, as in the database. */
+function twoPages() {
+  let products: KnownCatalog['products'] = []
+  const source = (changes: Partial<ScanSettings> = {}) => {
+    let baselineAt: string | undefined
+    const listed = new Set<string>()
+    return (n: number, items: Item[], complete = true) => {
+      const id = (product: string, one: string | null) => JSON.stringify([product, one])
+      const known = products.map((product) => ({
+        ...product,
+        colors: product.colors.map((one) => ({
+          ...one,
+          isListedHere: listed.has(id(product.externalProductId, one.externalColorId)),
+        })),
+      }))
+      const scan = buildScan(items, { fetchedAt: time(n), complete })
+      const { next, events } = compareScan(scan, { baselineAt, products: known }, { ...SETTINGS, ...changes })
+      baselineAt = next.baselineAt
+      products = next.products
+      for (const product of products) {
+        for (const one of product.colors) {
+          if (one.isListedHere) listed.add(id(product.externalProductId, one.externalColorId))
+        }
+      }
+      return events
+    }
+  }
+  return { source, products: () => products }
+}
+
+describe('SCN-13 two pages that share what is known do not silence each other', () => {
+  const plain = (M: Availability) =>
+    buildObservation({ externalColorId: undefined, color: undefined, variants: buildSizes({ M }) })
+
+  test('a page without a baseline leaves a new product to the other', () => {
+    const { source } = twoPages()
+    const [a, b] = [source(), source()]
+    a(0, [P1])
+    expect(b(1, [P1, P2], false)).toEqual([])
+    expect(types(a(2, [P1, P2]))).toEqual(['NEW_PRODUCT'])
+  })
+
+  test('a partial scan leaves a new color to the page that knows the product', () => {
+    const { source } = twoPages()
+    const [a, b] = [source(), source()]
+    a(0, [P1])
+    b(0, [P2])
+    expect(b(1, [P1, color('C2')], false)).toEqual([])
+    expect(types(a(2, [P1, color('C2')]))).toEqual(['NEW_COLORWAY'])
+  })
+
+  test('a page that learns nothing about stock does not block one that does', () => {
+    const { source } = twoPages()
+    const [a, b] = [source(), source({ hasReliableStock: false })]
+    a(0, [sizes({ M: 'OUT_OF_STOCK' })])
+    b(1.1, [sizes({ M: 'IN_STOCK' })])
+    expect(types(a(1, [sizes({ M: 'IN_STOCK' })]))).toEqual(['RESTOCK'])
+  })
+
+  test('a page that only now gives ids to its colors shows no new ones, whatever the other page knew', () => {
+    const { source } = twoPages()
+    const [a, b] = [source(), source()]
+    a(0, [P1])
+    b(0.1, [plain('IN_STOCK')])
+    expect(b(1, [P1, color('C2')])).toEqual([])
+  })
+
+  test('a size with and without the id of its color is one size, and comes back once', () => {
+    const { source, products } = twoPages()
+    const [a, b] = [source(), source()]
+    a(0, [sizes({ M: 'OUT_OF_STOCK' })])
+    b(0.1, [plain('OUT_OF_STOCK')])
+    expect(products()[0]?.colors).toHaveLength(1)
+    expect(a(1, [sizes({ M: 'IN_STOCK' }), plain('IN_STOCK')])).toHaveLength(1)
+    expect(b(1.1, [plain('IN_STOCK')])).toEqual([])
+  })
+
+  test('a scan from before the baseline of its page tells no color, also when the other page knew the product', () => {
+    const { source } = twoPages()
+    const [a, b] = [source(), source()]
+    a(0, [P1])
+    b(5, [P1])
+    expect(b(3, [P1, color('C2')])).toEqual([])
+  })
+
+  test('without an id, a size that two colors have is not given to either', () => {
+    const { source, products } = twoPages()
+    const [a, b] = [source(), source()]
+    a(0, [P1, color('C2')])
+    b(0.1, [plain('IN_STOCK')])
+    expect(products()[0]?.colors.map((one) => one.externalColorId)).toEqual(['C1', 'C2', null])
+  })
+})
+
+test('SCN-07 a scan read late does not make a first color of a new product news', () => {
+  const { scan } = page()
+  scan([P2])
+  expect(types(scan([P2, P1], { n: 3 }))).toEqual(['NEW_PRODUCT'])
+  expect(scan([P2, P1, color('C2')], { n: 2 })).toEqual([])
 })
 
 test('DATA-2 in any scans, a restock follows a fresh "out of stock" of a complete scan, and reading again tells nothing', () => {
@@ -414,6 +521,67 @@ test('DATA-2 in any scans, a restock follows a fresh "out of stock" of a complet
     )
   }
   // Without any, the loop would have proved nothing.
+  expect(restocks).toBeGreaterThan(100)
+})
+
+test('SCN-13 two pages in any order: each product is told once unless a baseline had it, and no restock is lost or doubled', () => {
+  let seed = 20_270_103
+  const random = (below: number) => {
+    seed = (seed * 48_271) % 2_147_483_647
+    return seed % below
+  }
+  let restocks = 0
+  for (let round = 0; round < 300; round++) {
+    const { source, products } = twoPages()
+    const pages = [source(), source()].map((read) => ({ read, hasBaseline: false }))
+    const silent = new Set<string>()
+    const told: string[] = []
+    const colorsTold = new Set<string>()
+    // The same rules once more, written as simply as possible.
+    const stock = new Map<string, { availability: Availability; n: number }>()
+    for (let n = 1; n <= 16; n++) {
+      const which = pages[random(2)]
+      if (!which) continue
+      const complete = random(4) > 0
+      const items = ['P1', 'P2', 'P3', 'P4'].flatMap((externalProductId) =>
+        ['C1', 'C2'].flatMap((id) => {
+          const M = (['IN_STOCK', 'OUT_OF_STOCK', 'UNKNOWN'] as const)[random(3)] ?? 'UNKNOWN'
+          return random(3) > 0 ? [color(id, { externalProductId, variants: buildSizes({ M }) })] : []
+        }),
+      )
+      const expected: string[] = []
+      for (const item of complete ? items : []) {
+        if (!which.hasBaseline) silent.add(item.externalProductId)
+        const id = `${item.externalProductId} ${item.externalColorId ?? ''}`
+        const availability = item.variants[0]?.availability ?? 'UNKNOWN'
+        const last = stock.get(id)
+        const isChange = last !== undefined && last.availability !== availability
+        if (availability === 'UNKNOWN' || (isChange && !which.hasBaseline)) continue
+        if (isChange && availability === 'IN_STOCK' && (n - last.n) * SCAN_MS <= SETTINGS.outOfStockFreshMs) {
+          expected.push(id)
+        }
+        stock.set(id, { availability, n })
+      }
+      const events = which.read(n, items, complete)
+      const heard: string[] = []
+      for (const event of events) {
+        if (event.type === 'NEW_PRODUCT') told.push(event.externalProductId)
+        if (event.type === 'RESTOCK') heard.push(`${event.externalProductId} ${event.externalColorId ?? ''}`)
+        if (event.type === 'NEW_COLORWAY') {
+          const key = `${event.externalProductId} ${event.externalColorId}`
+          expect(colorsTold.has(key)).toBe(false)
+          colorsTold.add(key)
+        }
+      }
+      expect({ round, n, heard }).toEqual({ round, n, heard: expected })
+      restocks += heard.length
+      which.hasBaseline ||= complete && items.length > 0
+    }
+    expect(new Set(told).size).toBe(told.length)
+    for (const { externalProductId } of products()) {
+      expect(told.includes(externalProductId) || silent.has(externalProductId)).toBe(true)
+    }
+  }
   expect(restocks).toBeGreaterThan(100)
 })
 

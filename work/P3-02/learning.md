@@ -15,8 +15,9 @@ a new product, a new color or a restock. It is the website path. It runs on inve
   about today, so it has to be recent before its return is news.
 - **The first scan is silent.** Everything on it is new to us, and nothing on it is new.
 - **Colors wait for a complete scan.** A partial scan may show one of three colors. The other two would look new the next time.
-- **A second page does not hide a restock.** Its first scan may not tell anyone. If it also stored "in stock", the first page would
-  find nothing changed, and nobody would ever hear of it.
+- **One page does not silence another.** The pages of a retailer share what is known. If a page that may not tell also stored what it
+  saw, the other page would find nothing new, and nobody would ever hear of it. Our first version did this in four ways, and its tests
+  used only one page at a time. A review found it.
 
 ## 3. What alternatives exist?
 
@@ -29,13 +30,15 @@ a new product, a new color or a restock. It is the website path. It runs on inve
 
 - If a page can never be read completely, it never tells of a restock, and never gets a baseline.
 - A restock during a long outage is not told.
-- A color or product that a second page shows first, in its first scan, is never news.
+- A product that a second page shows first, in its first complete scan, is never news. The same goes for a color, the first time that
+  page lists its product in full.
 - The whole catalog of a retailer is in memory during a comparison. That is fine for thousands of products, and not for millions.
 
 ## 5. How would I troubleshoot it?
 
 For a missing restock, look at the size. `availability` must have been `OUT_OF_STOCK`, and `lastConfirmedAt` must be recent. If
-`lastObservedAt` moves and `lastConfirmedAt` does not, the scans are partial or the source does not say what is in stock.
+`lastObservedAt` moves and `lastConfirmedAt` does not, the scans are partial, or the source does not say what is in stock, or it was the first scan of a second page
+and it disagreed.
 
 **Cause a failure on purpose.** In `packages/domain/src/compare-scan.ts`, remove the line `scan.complete &&` above
 `hasReliableStock &&`. Guess which scenarios fail, then run `pnpm exec vitest run --project node packages/domain`. Undo it with
