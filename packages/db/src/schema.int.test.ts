@@ -50,10 +50,43 @@ describe('BE-01 migrations', () => {
       from pg_constraint where contype = 'c' and connamespace = 'public'::regnamespace`
     const lease = 'CHECK (((lease_token IS NULL) = (lease_until IS NULL)))'
     expect(Object.fromEntries(rows.map((r) => [r.name, r.rule.replace(/\s+/g, ' ')]))).toEqual({
+      announcements_address_check:
+        "CHECK (((product_url ~ '^https://[^/?#@[:space:]]+([/?#][^[:space:]]*)?$'::text) AND (char_length(product_url) <= 2048) AND " +
+        "(page_url ~ '^https://[^/?#@[:space:]]+([/?#][^[:space:]]*)?$'::text) AND (char_length(page_url) <= 2048)))",
+      announcements_order_check: 'CHECK ((first_announced_at <= last_announced_at))',
+      announcements_percent_check: 'CHECK (((sale_percent_off >= 1) AND (sale_percent_off <= 99)))',
+      announcements_release_check:
+        `CHECK ((((release_precision = 'TIME'::"ReleasePrecision") = (release_at IS NOT NULL)) AND ` +
+        `((release_precision = 'DAY'::"ReleasePrecision") = (release_on IS NOT NULL)) AND ` +
+        `((release_precision = 'UNKNOWN'::"ReleasePrecision") OR (release_words IS NOT NULL))))`,
+      announcements_revision_check: 'CHECK ((revision >= 0))',
+      announcements_sale_check:
+        `CHECK ((((kind = 'SALE'::"AnnouncementKind") = (sale_up_to IS NOT NULL)) AND ` +
+        `((kind = 'SALE'::"AnnouncementKind") = (sale_members_only IS NOT NULL)) AND ` +
+        `((kind = 'SALE'::"AnnouncementKind") OR (sale_percent_off IS NULL))))`,
+      announcements_text_check:
+        'CHECK ((((char_length(name) >= 1) AND (char_length(name) <= 200)) AND ' +
+        '((char_length(release_words) >= 1) AND (char_length(release_words) <= 200))))',
+      events_announcement_kind_check:
+        'CHECK ((NOT (announcement_kind IS DISTINCT FROM CASE type ' +
+        `WHEN 'DROP_ANNOUNCED'::"EventType" THEN 'DROP'::"AnnouncementKind" ` +
+        `WHEN 'RESTOCK_ANNOUNCED'::"EventType" THEN 'RESTOCK'::"AnnouncementKind" ` +
+        `WHEN 'SALE_ANNOUNCED'::"EventType" THEN 'SALE'::"AnnouncementKind" ` +
+        'ELSE NULL::"AnnouncementKind" END)))',
+      events_colorway_product_check: 'CHECK (((colorway_id IS NULL) OR (product_id IS NOT NULL)))',
+      events_one_subject_check: 'CHECK ((num_nonnulls(product_id, announcement_id) = 1))',
       events_subject_check:
-        `CHECK ( CASE type WHEN 'NEW_COLORWAY'::"EventType" THEN (colorway_id IS NOT NULL) ` +
-        `WHEN 'RESTOCK'::"EventType" THEN (variant_id IS NOT NULL) ELSE true END)`,
+        `CHECK ( CASE type WHEN 'NEW_PRODUCT'::"EventType" THEN (product_id IS NOT NULL) ` +
+        `WHEN 'NEW_COLORWAY'::"EventType" THEN (colorway_id IS NOT NULL) ` +
+        `WHEN 'RESTOCK'::"EventType" THEN (variant_id IS NOT NULL) ELSE (announcement_id IS NOT NULL) END)`,
       events_variant_colorway_check: 'CHECK (((variant_id IS NULL) OR (colorway_id IS NOT NULL)))',
+      inboxes_position_check: 'CHECK (("position" ~ \'^[A-Za-z0-9_-]{1,64}$\'::text))',
+      inboxes_slug_check: "CHECK (((slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text) AND (char_length(slug) <= 60)))",
+      mail_messages_external_id_check: "CHECK ((external_id ~ '^[A-Za-z0-9_-]{1,64}$'::text))",
+      mail_messages_parser_version_check: "CHECK ((parser_version ~ '^[A-Za-z0-9._-]{1,32}$'::text))",
+      mail_messages_retailer_check:
+        `CHECK ((((outcome = 'IGNORED'::"MailOutcome") = (retailer_id IS NULL)) AND ` +
+        `((outcome = 'IGNORED'::"MailOutcome") = (parser_version IS NULL))))`,
       monitors_due_check: 'CHECK (((NOT enabled) OR (next_due_at IS NOT NULL)))',
       monitors_interval_check: 'CHECK ((interval_seconds >= 60))',
       monitors_lease_check: lease,
@@ -69,6 +102,7 @@ describe('BE-01 migrations', () => {
       watch_rules_event_types_check: 'CHECK (((event_types IS NOT NULL) AND (cardinality(event_types) > 0)))',
       watch_rules_filters_check:
         'CHECK (((categories IS NOT NULL) AND (sizes IS NOT NULL) AND (colors IS NOT NULL)))',
+      watch_rules_target_check: 'CHECK ((num_nonnulls(retailer_id, monitor_id) = 1))',
     })
   })
 })
@@ -278,9 +312,11 @@ describe('BE-01 column types', () => {
     ]
     expect(typesOf(/_minor$/)).toEqual(['integer'])
     expect(typesOf(/(_at|_until)$/)).toEqual(['timestamp with time zone'])
-    expect(
-      columns.filter((c) => /^(date|timestamp without|time |real|double|numeric|money)/.test(c.type)),
-    ).toEqual([])
+    const inexact = columns.filter((c) =>
+      /^(date|timestamp without|time |real|double|numeric|money)/.test(c.type),
+    )
+    // The one date without a time: a release day, which stays the same day in every time zone (SCN-40).
+    expect(inexact.map((c) => c.name)).toEqual(['announcements.release_on'])
   })
 
   test('deleting a person removes what is theirs and nothing else', async () => {

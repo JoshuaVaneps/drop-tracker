@@ -22,12 +22,16 @@ enum EventType {
   NEW_PRODUCT
   NEW_COLORWAY
   RESTOCK
+  DROP_ANNOUNCED
+  RESTOCK_ANNOUNCED
+  SALE_ANNOUNCED
 }
 
 enum SourceMode {
   FEED
   HTML
   BROWSER
+  EMAIL
 }
 
 enum MonitorHealth {
@@ -35,6 +39,32 @@ enum MonitorHealth {
   HEALTHY
   DEGRADED
   PAUSED
+}
+
+/// ACCESS_LOST means that only Joshua can repair it, by giving access again.
+enum InboxHealth {
+  UNKNOWN
+  HEALTHY
+  DEGRADED
+  ACCESS_LOST
+}
+
+enum MailOutcome {
+  IGNORED
+  UNREADABLE
+  READ
+}
+
+enum AnnouncementKind {
+  DROP
+  RESTOCK
+  SALE
+}
+
+enum ReleasePrecision {
+  TIME
+  DAY
+  UNKNOWN
 }
 
 enum ScanStatus {
@@ -105,9 +135,12 @@ model Retailer {
   domain  String
   enabled Boolean @default(false)
 
-  sources  Source[]
-  products Product[]
-  events   Event[]
+  sources       Source[]
+  products      Product[]
+  events        Event[]
+  rules         WatchRule[]
+  messages      MailMessage[]
+  announcements Announcement[]
 
   @@map("retailers")
 }
@@ -179,7 +212,9 @@ model NotificationChannel {
 model WatchRule {
   id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId     String      @map("user_id") @db.Uuid
-  monitorId  String      @map("monitor_id") @db.Uuid
+  /// A rule watches a whole retailer, or one monitored page. A check in the migration keeps it to exactly one.
+  retailerId String?     @map("retailer_id") @db.Uuid
+  monitorId  String?     @map("monitor_id") @db.Uuid
   channelId  String      @map("channel_id") @db.Uuid
   enabled    Boolean     @default(true)
   eventTypes EventType[] @map("event_types")
@@ -190,12 +225,14 @@ model WatchRule {
   createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt  DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  user    Profile             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  monitor Monitor             @relation(fields: [monitorId], references: [id], onDelete: NoAction)
+  user     Profile             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  retailer Retailer?           @relation(fields: [retailerId], references: [id], onDelete: NoAction)
+  monitor  Monitor?            @relation(fields: [monitorId], references: [id], onDelete: NoAction)
   /// Both columns, so a rule can only use a channel of the same user.
-  channel NotificationChannel @relation(fields: [channelId, userId], references: [id, userId], onDelete: NoAction, onUpdate: NoAction)
+  channel  NotificationChannel @relation(fields: [channelId, userId], references: [id, userId], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([monitorId, userId])
+  @@index([retailerId, userId])
   @@index([userId])
   @@index([channelId, userId])
   @@map("watch_rules")
@@ -295,28 +332,110 @@ model MonitorSeen {
   @@map("monitor_seen")
 }
 
-model Event {
-  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  monitorId  String    @map("monitor_id") @db.Uuid
-  retailerId String    @map("retailer_id") @db.Uuid
-  type       EventType
-  productId  String    @map("product_id") @db.Uuid
-  colorwayId String?   @map("colorway_id") @db.Uuid
-  variantId  String?   @map("variant_id") @db.Uuid
-  occurredAt DateTime  @map("occurred_at") @db.Timestamptz(3)
-  /// The last guard against a duplicate alert.
-  dedupeKey  String    @unique @map("dedupe_key")
-  payload    Json
+/// A mailbox that is read. Its address and its token are never stored here (ADR 0009).
+model Inbox {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Our own short name for it, such as "main".
+  slug          String      @unique
+  /// Where reading goes on, in the mail service's own terms. Empty means from the start.
+  position      String?
+  /// Mail from before this moment gives no alerts.
+  connectedAt   DateTime    @map("connected_at") @db.Timestamptz(3)
+  lastSuccessAt DateTime?   @map("last_success_at") @db.Timestamptz(3)
+  health        InboxHealth @default(UNKNOWN)
 
-  monitor    Monitor                @relation(fields: [monitorId], references: [id], onDelete: NoAction)
-  retailer   Retailer               @relation(fields: [retailerId], references: [id], onDelete: NoAction)
-  product    Product                @relation(fields: [productId, retailerId], references: [id, retailerId], onDelete: NoAction, onUpdate: NoAction)
-  colorway   Colorway?              @relation(fields: [colorwayId, productId], references: [id, productId], onDelete: NoAction, onUpdate: NoAction)
-  variant    Variant?               @relation(fields: [variantId, colorwayId], references: [id, colorwayId], onDelete: NoAction, onUpdate: NoAction)
-  deliveries NotificationDelivery[]
+  messages MailMessage[]
+
+  @@map("inboxes")
+}
+
+/// A mail that was handled, so that it is not handled twice. What it said, and who sent it, is not kept.
+model MailMessage {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  inboxId       String      @map("inbox_id") @db.Uuid
+  /// The mail service's id for it.
+  externalId    String      @map("external_id")
+  receivedAt    DateTime    @map("received_at") @db.Timestamptz(3)
+  outcome       MailOutcome
+  /// Empty when it was ignored, because then it came from no retailer we know.
+  retailerId    String?     @map("retailer_id") @db.Uuid
+  parserVersion String?     @map("parser_version")
+  handledAt     DateTime    @default(now()) @map("handled_at") @db.Timestamptz(3)
+
+  inbox         Inbox          @relation(fields: [inboxId], references: [id], onDelete: NoAction)
+  retailer      Retailer?      @relation(fields: [retailerId], references: [id], onDelete: NoAction)
+  announcements Announcement[]
+
+  @@unique([inboxId, externalId])
+  /// The target of the key that keeps an announcement with the retailer that sent it.
+  @@unique([id, retailerId])
+  @@index([retailerId, receivedAt(sort: Desc)])
+  @@map("mail_messages")
+}
+
+/// What a retailer says in its mails about one release. Never evidence of stock (ADR 0010).
+model Announcement {
+  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  retailerId       String           @map("retailer_id") @db.Uuid
+  /// The first mail about it. One mail announces at most one of each kind, so two jobs reading it cannot both add one.
+  /// The API may not read this column, so its queries need `omit`.
+  firstMessageId   String           @map("first_message_id") @db.Uuid
+  kind             AnnouncementKind
+  name             String
+  releasePrecision ReleasePrecision @map("release_precision")
+  releaseAt        DateTime?        @map("release_at") @db.Timestamptz(3)
+  /// A day on the calendar, which is not a moment. It stays that day in every time zone (SCN-40).
+  releaseOn        DateTime?        @map("release_on") @db.Date
+  releaseWords     String?          @map("release_words")
+  productUrl       String?          @map("product_url")
+  pageUrl          String?          @map("page_url")
+  salePercentOff   Int?             @map("sale_percent_off")
+  saleUpTo         Boolean?         @map("sale_up_to")
+  saleMembersOnly  Boolean?         @map("sale_members_only")
+  firstAnnouncedAt DateTime         @map("first_announced_at") @db.Timestamptz(3)
+  lastAnnouncedAt  DateTime         @map("last_announced_at") @db.Timestamptz(3)
+  /// How many events it has led to.
+  revision         Int              @default(0)
+
+  retailer     Retailer    @relation(fields: [retailerId], references: [id], onDelete: NoAction)
+  firstMessage MailMessage @relation(fields: [firstMessageId, retailerId], references: [id, retailerId], onDelete: NoAction, onUpdate: NoAction)
+  events       Event[]
+
+  @@unique([firstMessageId, kind])
+  /// The target of the key that keeps an event with the retailer and the kind it is about.
+  @@unique([id, retailerId, kind])
+  @@index([retailerId, kind, lastAnnouncedAt(sort: Desc)])
+  @@map("announcements")
+}
+
+/// Something worth telling, about exactly one product or one announcement.
+model Event {
+  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  monitorId        String            @map("monitor_id") @db.Uuid
+  retailerId       String            @map("retailer_id") @db.Uuid
+  type             EventType
+  announcementId   String?           @map("announcement_id") @db.Uuid
+  /// The kind that `type` speaks of. The key below compares it with the kind of the announcement itself.
+  announcementKind AnnouncementKind? @map("announcement_kind")
+  productId        String?           @map("product_id") @db.Uuid
+  colorwayId       String?           @map("colorway_id") @db.Uuid
+  variantId        String?           @map("variant_id") @db.Uuid
+  occurredAt       DateTime          @map("occurred_at") @db.Timestamptz(3)
+  /// The last guard against a duplicate alert.
+  dedupeKey        String            @unique @map("dedupe_key")
+  payload          Json
+
+  monitor      Monitor                @relation(fields: [monitorId], references: [id], onDelete: NoAction)
+  retailer     Retailer               @relation(fields: [retailerId], references: [id], onDelete: NoAction)
+  announcement Announcement?          @relation(fields: [announcementId, retailerId, announcementKind], references: [id, retailerId, kind], onDelete: NoAction, onUpdate: NoAction)
+  product      Product?               @relation(fields: [productId, retailerId], references: [id, retailerId], onDelete: NoAction, onUpdate: NoAction)
+  colorway     Colorway?              @relation(fields: [colorwayId, productId], references: [id, productId], onDelete: NoAction, onUpdate: NoAction)
+  variant      Variant?               @relation(fields: [variantId, colorwayId], references: [id, colorwayId], onDelete: NoAction, onUpdate: NoAction)
+  deliveries   NotificationDelivery[]
 
   @@index([occurredAt(sort: Desc), id])
   @@index([monitorId])
+  @@index([announcementId])
   @@map("events")
 }
 

@@ -44,13 +44,23 @@ announcement. The schemas cannot do it, because only the reader knows the hosts.
 
 The database accepts each key once. Retrying gives the same key, and two different events never share one.
 
-| Name              | One key for each                                     |
-| ----------------- | ---------------------------------------------------- |
-| `newProductKey`   | product in a region                                  |
-| `newColorKey`     | color of a product                                   |
-| `restockKey`      | return to stock of one variant                       |
-| `announcementKey` | first word of an announcement, and each changed date |
+| Name              | One key for each                                                   |
+| ----------------- | ------------------------------------------------------------------ |
+| `newProductKey`   | product in a region                                                |
+| `newColorKey`     | color of a product                                                 |
+| `restockKey`      | return to stock of one variant                                     |
+| `announcementKey` | first word of an announcement, each new date, and each bigger sale |
+
+## News or a reminder
+
+| Name                  | What it is for                                                                                  |
+| --------------------- | ----------------------------------------------------------------------------------------------- |
+| `compareAnnouncement` | One announcement from an email against the known ones: what to remember, and whether it is news |
+| `NAMELESS`            | What to call a release without a name. Two of these are never joined by name alone              |
+
+Give `compareAnnouncement` mails oldest first. The same name means the same release for five days after the first email, or for
+one day after the release date if that is later.
 
 ## Shared with the API and the web apps
 
-`eventTypeSchema`, `availabilitySchema`, `watchRuleInputSchema`, `eventDtoSchema`, `meSchema`, `roleSchema`, `statusSchema`.
+`productEventTypeSchema`, `announcementEventTypeSchema`, `eventTypeSchema`, `availabilitySchema`, `watchRuleInputSchema`, `eventDtoSchema`, `meSchema`, `roleSchema`, `statusSchema`.
