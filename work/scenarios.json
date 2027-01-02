@@ -256,8 +256,8 @@
     {
       "id": "SCN-43",
       "behavior": "an email and a website that name the same product address lead to one alert, and similar names alone do not join them",
-      "status": "built",
-      "workItem": "P3-05"
+      "status": "not-built",
+      "workItem": "P4-03"
     },
     {
       "id": "SCN-44",

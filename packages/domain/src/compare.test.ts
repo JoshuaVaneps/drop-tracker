@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { buildAnnouncement } from '@drop-tracker/testing'
-import { NAMELESS, announcementSchema, compareAnnouncement, wasAnnounced } from './index.js'
-import type { Announcement, KnownAnnouncement, ProductNews, Release } from './index.js'
+import { NAMELESS, announcementSchema, compareAnnouncement } from './index.js'
+import type { Announcement, KnownAnnouncement, Release } from './index.js'
 
 const CONNECTED = '2027-01-01T00:00:00Z'
 const PRODUCT = 'https://shop.example/products/example-tee'
@@ -16,10 +16,10 @@ const off = (percentOff?: number) => ({
 })
 
 /** Reads mails one after the other, as the worker will, and remembers what each one changed. */
-function inbox({ connectedAt = CONNECTED, productNews = [] as ProductNews[] } = {}) {
+function inbox({ connectedAt = CONNECTED } = {}) {
   let known: KnownAnnouncement[] = []
   const read = (mail: Partial<Announcement>) => {
-    const change = compareAnnouncement(buildAnnouncement(mail), known, { connectedAt, productNews })
+    const change = compareAnnouncement(buildAnnouncement(mail), known, { connectedAt })
     const id = change.id ?? `release-${known.length + 1}`
     known = [...known.filter((one) => one.id !== id), { ...change.next, id }]
     return change.news?.reason ?? 'silent'
@@ -45,6 +45,16 @@ describe('SCN-35 a reminder is silent, and a changed date is news', () => {
     expect(read({ announcedAt: day(5), release: on('2027-01-15') })).toBe('NEW_DATE')
     expect(read({ announcedAt: day(6), release: on('2027-01-15') })).toBe('silent')
     expect(all()).toMatchObject([{ revision: 2, release: { on: '2027-01-15' } }])
+  })
+
+  test.each([
+    ['later', '2027-01-09'],
+    ['earlier', '2027-01-07'],
+  ])('one day %s is another date', (_, moved) => {
+    const { read, all } = inbox()
+    read({ announcedAt: day(4), release: on('2027-01-08') })
+    expect(read({ announcedAt: day(5), release: on(moved) })).toBe('NEW_DATE')
+    expect(all()).toMatchObject([{ release: { on: moved } }])
   })
 
   test('a date for a release that had none is news', () => {
@@ -84,11 +94,11 @@ describe('SCN-35 a reminder is silent, and a changed date is news', () => {
 })
 
 describe('P3-05 a wrong match would hide an alert', () => {
-  test('a mail read late is only joined when it is from the same week', () => {
+  test('a mail read late is only joined when it is from the same days', () => {
     const { read } = inbox()
     read({ announcedAt: day(20), release: { precision: 'unknown' } })
-    expect(read({ announcedAt: day(14), release: { precision: 'unknown' } })).toBe('silent')
-    expect(read({ announcedAt: day(5), release: { precision: 'unknown' } })).toBe('FIRST')
+    expect(read({ announcedAt: day(16), release: { precision: 'unknown' } })).toBe('silent')
+    expect(read({ announcedAt: day(10), release: { precision: 'unknown' } })).toBe('FIRST')
   })
 
   test('the address of a product counts for more than a name', () => {
@@ -110,20 +120,30 @@ describe('P3-05 a wrong match would hide an alert', () => {
     expect(read({ announcedAt: day(5), ...other })).toBe('FIRST')
   })
 
-  test('the same name after a week is another release, however many mails came between', () => {
+  test('the same name after five days is another release, however many mails came between', () => {
     const { read, all } = inbox()
     const heard = Array.from({ length: 15 }, (_, i) =>
       read({ announcedAt: day(1 + i), name: 'New arrivals', release: { precision: 'unknown' } }),
     )
-    expect(heard.filter((one) => one === 'FIRST')).toHaveLength(2)
-    expect(all()).toHaveLength(2)
+    expect(heard.filter((one) => one === 'FIRST')).toHaveLength(3)
+    expect(all()).toHaveLength(3)
   })
 
-  test('a release that is still ahead stays the same one until a week after it', () => {
+  test('a weekly mail is news every week, whether it comes early or late', () => {
+    const { read } = inbox()
+    const times = [day(4), day(11, '14:59'), day(18, '14:59'), day(25, '15:01')]
+    expect(
+      times.map((announcedAt) =>
+        read({ announcedAt, name: 'New arrivals', release: { precision: 'unknown' } }),
+      ),
+    ).toEqual(['FIRST', 'FIRST', 'FIRST', 'FIRST'])
+  })
+
+  test('a release that is still ahead stays the same one until five days after it', () => {
     const { read } = inbox()
     read({ announcedAt: day(1), release: on('2027-02-01') })
     expect(read({ announcedAt: day(30), release: on('2027-02-01') })).toBe('silent')
-    expect(read({ announcedAt: day(38), release: { precision: 'unknown' } })).toBe('silent')
+    expect(read({ announcedAt: day(37), release: { precision: 'unknown' } })).toBe('silent')
     expect(read({ announcedAt: day(42), release: { precision: 'unknown' } })).toBe('FIRST')
   })
 
@@ -154,7 +174,20 @@ describe('P3-05 a sale that grows is news, because the first one may have been t
     const { read, all } = inbox()
     read({ announcedAt: day(4), ...off(before) })
     expect(read({ announcedAt: day(5), ...off(now) })).toBe(heard)
-    expect(all()).toMatchObject([{ sale: { percentOff: now ?? before } }])
+    expect(all()).toMatchObject([{ sale: { percentOff: Math.max(now ?? 0, before ?? 0) } }])
+  })
+
+  test('a smaller offer in between does not make the old one news again', () => {
+    const { read } = inbox()
+    const heard = [50, 20, 50].map((percent, i) => read({ announcedAt: day(4 + i), ...off(percent) }))
+    expect(heard).toEqual(['FIRST', 'silent', 'silent'])
+  })
+
+  test('the same percentage in a newer mail says for whom it is now', () => {
+    const { read, all } = inbox()
+    read({ announcedAt: day(4), ...off(50), sale: { percentOff: 50, upTo: false, membersOnly: true } })
+    expect(read({ announcedAt: day(5), ...off(50) })).toBe('silent')
+    expect(all()).toMatchObject([{ sale: { membersOnly: false } }])
   })
 })
 
@@ -172,42 +205,6 @@ describe('SCN-33 what was in the inbox before it was connected', () => {
     read({ announcedAt: day(3), release: on('2027-01-08') })
     expect(read({ announcedAt: day(6), release: on('2027-01-15') })).toBe('NEW_DATE')
     expect(all()).toMatchObject([{ revision: 1 }])
-  })
-})
-
-describe('SCN-43 an email and a website', () => {
-  const news = { type: 'NEW_PRODUCT', productUrl: PRODUCT, at: day(5) } as const
-
-  test('that name the same address give one alert, whichever comes first', () => {
-    const websiteFirst = inbox({ productNews: [news] })
-    expect(websiteFirst.read({ announcedAt: day(6), productUrl: PRODUCT })).toBe('silent')
-    const emailFirst = inbox()
-    emailFirst.read({ announcedAt: day(4), productUrl: PRODUCT })
-    expect(wasAnnounced(news, emailFirst.all())).toBe(true)
-  })
-
-  test.each<[string, Partial<Announcement>]>([
-    ['only the same name', {}],
-    ['another address', { productUrl: `${PRODUCT}-2` }],
-    ['another kind of news', { productUrl: PRODUCT, kind: 'RESTOCK' as const }],
-    [
-      'the same address long before',
-      {
-        productUrl: PRODUCT,
-        announcedAt: '2026-11-01T00:00:00Z',
-        release: { precision: 'unknown' } as const,
-      },
-    ],
-  ])('are not joined by %s', (_, mail) => {
-    const { read, all } = inbox({ productNews: [news], connectedAt: '2026-01-01T00:00:00Z' })
-    expect(read({ announcedAt: day(4), ...mail })).toBe('FIRST')
-    expect(wasAnnounced(news, all())).toBe(false)
-  })
-
-  test('an announcement that gave no alert does not silence the website', () => {
-    const { read, all } = inbox({ connectedAt: day(5) })
-    read({ announcedAt: day(4), productUrl: PRODUCT })
-    expect(wasAnnounced(news, all())).toBe(false)
   })
 })
 
@@ -229,7 +226,7 @@ test('SCN-38 nothing that comes out of an email speaks of stock', () => {
   ])
 })
 
-test('SCN-35 reading any mails again, in any order, gives no second alert and no second release', () => {
+test('SCN-35 reading the same mails again, forwards and backwards, gives no second alert and no second release', () => {
   // A small generator with a fixed start, so a failure can be repeated.
   let seed = 20_270_101
   const random = (below: number) => {

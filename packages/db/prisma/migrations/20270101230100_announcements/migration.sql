@@ -15,6 +15,7 @@ CREATE TYPE "ReleasePrecision" AS ENUM ('TIME', 'DAY', 'UNKNOWN');
 
 -- AlterTable
 ALTER TABLE "events" ADD COLUMN     "announcement_id" UUID,
+ADD COLUMN     "announcement_kind" "AnnouncementKind",
 ALTER COLUMN "product_id" DROP NOT NULL;
 
 -- AlterTable
@@ -89,7 +90,7 @@ CREATE INDEX "announcements_retailer_id_kind_last_announced_at_idx" ON "announce
 CREATE UNIQUE INDEX "announcements_first_message_id_kind_key" ON "announcements"("first_message_id", "kind");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "announcements_id_retailer_id_key" ON "announcements"("id", "retailer_id");
+CREATE UNIQUE INDEX "announcements_id_retailer_id_kind_key" ON "announcements"("id", "retailer_id", "kind");
 
 -- CreateIndex
 CREATE INDEX "events_announcement_id_idx" ON "events"("announcement_id");
@@ -113,7 +114,7 @@ ALTER TABLE "announcements" ADD CONSTRAINT "announcements_retailer_id_fkey" FORE
 ALTER TABLE "announcements" ADD CONSTRAINT "announcements_first_message_id_retailer_id_fkey" FOREIGN KEY ("first_message_id", "retailer_id") REFERENCES "mail_messages"("id", "retailer_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE "events" ADD CONSTRAINT "events_announcement_id_retailer_id_fkey" FOREIGN KEY ("announcement_id", "retailer_id") REFERENCES "announcements"("id", "retailer_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE "events" ADD CONSTRAINT "events_announcement_id_retailer_id_announcement_kind_fkey" FOREIGN KEY ("announcement_id", "retailer_id", "announcement_kind") REFERENCES "announcements"("id", "retailer_id", "kind") ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- Written by hand from here: what schema.prisma cannot express.
 
@@ -127,6 +128,14 @@ ALTER TABLE "events"
   ADD CONSTRAINT "events_one_subject_check" CHECK (num_nonnulls("product_id", "announcement_id") = 1),
   -- A two-column key is not checked while either column is empty, so a color without its product would escape its key.
   ADD CONSTRAINT "events_colorway_product_check" CHECK ("colorway_id" IS NULL OR "product_id" IS NOT NULL),
+  -- The key to the announcement holds this kind too, so a sale event cannot be about a drop.
+  ADD CONSTRAINT "events_announcement_kind_check" CHECK (
+    "announcement_kind" IS NOT DISTINCT FROM CASE "type"
+      WHEN 'DROP_ANNOUNCED' THEN 'DROP'::"AnnouncementKind"
+      WHEN 'RESTOCK_ANNOUNCED' THEN 'RESTOCK'::"AnnouncementKind"
+      WHEN 'SALE_ANNOUNCED' THEN 'SALE'::"AnnouncementKind"
+    END
+  ),
   ADD CONSTRAINT "events_subject_check" CHECK (
     CASE "type"
       WHEN 'NEW_PRODUCT' THEN "product_id" IS NOT NULL
@@ -141,6 +150,14 @@ ALTER TABLE "mail_messages"
   ADD CONSTRAINT "mail_messages_retailer_check" CHECK (
     ("outcome" = 'IGNORED') = ("retailer_id" IS NULL) AND ("outcome" = 'IGNORED') = ("parser_version" IS NULL)
   );
+
+-- Our own names and the mail service's ids, and no room for an address or a sentence.
+ALTER TABLE "inboxes"
+  ADD CONSTRAINT "inboxes_slug_check" CHECK ("slug" ~ '^[a-z0-9]+(-[a-z0-9]+)*$' AND char_length("slug") <= 60),
+  ADD CONSTRAINT "inboxes_position_check" CHECK ("position" ~ '^[A-Za-z0-9_-]{1,64}$');
+ALTER TABLE "mail_messages"
+  ADD CONSTRAINT "mail_messages_external_id_check" CHECK ("external_id" ~ '^[A-Za-z0-9_-]{1,64}$'),
+  ADD CONSTRAINT "mail_messages_parser_version_check" CHECK ("parser_version" ~ '^[A-Za-z0-9._-]{1,32}$');
 
 ALTER TABLE "announcements"
   -- A date says exactly as much as we know: a day has no time, and an unknown date has no day.
@@ -161,10 +178,17 @@ ALTER TABLE "announcements"
   ADD CONSTRAINT "announcements_text_check" CHECK (
     char_length("name") BETWEEN 1 AND 200 AND char_length("release_words") BETWEEN 1 AND 200
   ),
-  ADD CONSTRAINT "announcements_address_check" CHECK ("product_url" LIKE 'https://%' AND "page_url" LIKE 'https://%');
+  ADD CONSTRAINT "announcements_address_check" CHECK (
+    "product_url" ~ '^https://[^/?#@[:space:]]+([/?#][^[:space:]]*)?$' AND char_length("product_url") <= 2048
+    AND "page_url" ~ '^https://[^/?#@[:space:]]+([/?#][^[:space:]]*)?$' AND char_length("page_url") <= 2048
+  );
 
 -- Announcements are shared, like products. The worker writes them, and can never move one to another retailer or mail.
-GRANT SELECT ON announcements TO drop_tracker_api, drop_tracker_worker;
+-- The API reads every column except which mail came first.
+GRANT SELECT (id, retailer_id, kind, name, release_precision, release_at, release_on, release_words, product_url, page_url,
+  sale_percent_off, sale_up_to, sale_members_only, first_announced_at, last_announced_at, revision)
+  ON announcements TO drop_tracker_api;
+GRANT SELECT ON announcements TO drop_tracker_worker;
 GRANT INSERT ON announcements TO drop_tracker_worker;
 GRANT UPDATE (release_precision, release_at, release_on, release_words, product_url, page_url, sale_percent_off, sale_up_to,
   sale_members_only, first_announced_at, last_announced_at, revision) ON announcements TO drop_tracker_worker;

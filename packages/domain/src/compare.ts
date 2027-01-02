@@ -17,19 +17,12 @@ export interface KnownAnnouncement {
   release: Release
   firstAnnouncedAt: string
   lastAnnouncedAt: string
-  /** How many alerts it has led to. 0 when it was already in the inbox, or a website told first. */
+  /** How many events it has led to. 0 when it was already in the inbox. */
   revision: number
   productUrl?: string | undefined
   pageUrl?: string | undefined
+  /** The biggest one told so far, so that "last day of 50% off" after an "extra 20% off" is no news. */
   sale?: Sale | undefined
-}
-
-/** Something a website showed us, and that led to an alert. */
-export interface ProductNews {
-  type: 'NEW_PRODUCT' | 'RESTOCK'
-  /** The product's own address, after `canonicalAddress`. */
-  productUrl: string
-  at: string
 }
 
 export type NewsReason = 'FIRST' | 'NEW_DATE' | 'BIGGER_SALE'
@@ -55,16 +48,17 @@ const EVENT_TYPE = {
   SALE: 'SALE_ANNOUNCED',
 } as const satisfies Record<AnnouncementKind, AnnouncementEventType>
 
-/** What a reader calls a release that it found no name for. Two of these are not the same release. */
+/** What a reader calls a release that it found no name for. Two of these are never joined by name alone. */
 export const NAMELESS = { DROP: 'New drop', RESTOCK: 'Restock', SALE: 'Sale' } as const
 
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
 /**
- * How long the same name still means the same release: a week after the first mail, or after the release date if that is later.
- * Counted from the first mail and not the last, or a weekly "New arrivals" would be one endless reminder.
+ * How long the same name still means the same release: counted from the first mail, or from the release date if that is later.
+ * Counted from the last mail, a weekly "New arrivals" would be one endless reminder. Clearly less than a week, or whether the next
+ * weekly mail is news would depend on the minute it is sent.
  */
-const STILL_THE_SAME = 7 * DAY
+const STILL_THE_SAME = 5 * DAY
 
 /** The first and last moment a release date can mean. A day starts in New York and ends in Los Angeles. */
 function momentsOf(release: Release): [number, number] | undefined {
@@ -118,7 +112,7 @@ function findRelease(mail: Announcement, all: readonly KnownAnnouncement[]): Kno
   return best?.known
 }
 
-/** What we know about the date after one more mail. A less exact date never replaces a more exact one. */
+/** What we know about the date after one more mail. Of two that agree, the more exact one stays. */
 function newerRelease(
   before: Release,
   now: Release,
@@ -127,7 +121,11 @@ function newerRelease(
   const moments = momentsOf(now)
   if (!moments) return { release: before.precision === 'unknown' ? now : before, isNews: false }
   const known = momentsOf(before)
-  const agrees = known !== undefined && moments[0] <= known[1] && known[0] <= moments[1]
+  // Two days are compared as days: as moments, one day and the next overlap between the time zones.
+  const agrees =
+    before.precision === 'day' && now.precision === 'day'
+      ? before.on === now.on
+      : known !== undefined && moments[0] <= known[1] && known[0] <= moments[1]
   if (agrees) return { release: now.precision === 'time' ? now : before, isNews: false }
   // "Available since Monday" changes what we know, and there is nothing left to wait for.
   return { release: now, isNews: moments[1] > announcedAt }
@@ -136,13 +134,16 @@ function newerRelease(
 /**
  * Compares one announcement from a mail with the ones we know.
  *
+ * Give it mails oldest first. Read the other way round, several releases with one name can become one.
  * `connectedAt` is when the inbox was first connected. Mail from before then is remembered without an alert.
- * `productNews` is what a website already told about the same products.
+ *
+ * It knows nothing about websites. That an email and a website tell one person the same thing is decided when alerts are made
+ * (P4-03): here it would hide the news from people who asked for only one of the two.
  */
 export function compareAnnouncement(
   mail: Announcement,
   known: readonly KnownAnnouncement[],
-  { connectedAt, productNews = [] }: { connectedAt: string; productNews?: readonly ProductNews[] },
+  { connectedAt }: { connectedAt: string },
 ): AnnouncementChange {
   const at = Date.parse(mail.announcedAt)
   const mayTell = at >= Date.parse(connectedAt)
@@ -151,10 +152,6 @@ export function compareAnnouncement(
 
   if (!before) {
     const { kind, retailer, name, release, announcedAt, productUrl, pageUrl, sale } = mail
-    const toldByWebsite = productNews.some(
-      (news) => isAbout(news, mail) && Math.abs(Date.parse(news.at) - at) <= STILL_THE_SAME,
-    )
-    const tell = mayTell && !toldByWebsite
     return {
       id: undefined,
       next: {
@@ -164,12 +161,12 @@ export function compareAnnouncement(
         release,
         firstAnnouncedAt: announcedAt,
         lastAnnouncedAt: announcedAt,
-        revision: tell ? 1 : 0,
+        revision: mayTell ? 1 : 0,
         productUrl,
         pageUrl,
         sale,
       },
-      ...(tell && { news: { type, reason: 'FIRST', revision: 1 } }),
+      ...(mayTell && { news: { type, reason: 'FIRST', revision: 1 } }),
     }
   }
 
@@ -182,27 +179,15 @@ export function compareAnnouncement(
   }
 
   const { release, isNews } = newerRelease(before.release, mail.release, at)
-  const percent = mail.sale?.percentOff
-  const isBigger = percent !== undefined && percent > (before.sale?.percentOff ?? 0)
+  const percent = mail.sale?.percentOff ?? 0
+  const biggest = before.sale?.percentOff ?? 0
+  const isBigger = percent > biggest
   next.release = release
   next.lastAnnouncedAt = mail.announcedAt
   next.pageUrl = mail.pageUrl ?? before.pageUrl
-  if (mail.sale) next.sale = percent === undefined ? { ...before.sale, ...mail.sale } : mail.sale
+  if (percent >= biggest) next.sale = mail.sale
   const reason = isBigger ? 'BIGGER_SALE' : isNews ? 'NEW_DATE' : undefined
   if (reason === undefined || !mayTell) return { id, next }
   next.revision = before.revision + 1
   return { id, next, news: { type, reason, revision: next.revision } }
 }
-
-const isAbout = (
-  news: ProductNews,
-  { kind, productUrl }: Pick<KnownAnnouncement, 'kind' | 'productUrl'>,
-): boolean => productUrl === news.productUrl && kind === (news.type === 'NEW_PRODUCT' ? 'DROP' : 'RESTOCK')
-
-/** Whether an email already led to an alert about what a website shows now, so that one release gives one alert. */
-export const wasAnnounced = (news: ProductNews, known: readonly KnownAnnouncement[]): boolean =>
-  known.some((one) => {
-    const { first, until } = spanOf(one)
-    const at = Date.parse(news.at)
-    return one.revision > 0 && isAbout(news, one) && at >= first && at <= until
-  })

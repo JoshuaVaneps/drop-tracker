@@ -10,11 +10,12 @@ and the mails already handled.
 
 - **The function only decides.** It does not read a clock, a mailbox or a database: it is given everything. So a test can play forty
   days of mail in a millisecond.
-- **A week from the first mail, not from the last.** Counted from the last, a shop that writes "New arrivals" every week would send
-  one endless reminder, and we would tell you about the first drop only.
+- **Five days from the first mail, not from the last.** Counted from the last, a shop that writes "New arrivals" every week would send
+  one endless reminder, and we would tell you about the first drop only. Our first version said seven days, and a review showed that a weekly mail sent a
+  minute early was then lost.
 - **When in doubt, two alerts.** A wrong match hides a drop, and nobody notices what they were never told. A double alert is only
   annoying.
-- **Less exact never replaces more exact.** "Friday at 10" stays when the next mail says only "Friday".
+- **Of two dates that agree, the more exact one stays.** "Friday at 10" stays when the next mail says only "Friday".
 - **Mail from before the inbox was connected is remembered silently.** Otherwise the first run would send months of alerts at once.
 - **The database guards the same rules again.** Two jobs can read the same mail at the same moment, and each would think it is the
   first. Only the database sees both. One mail gives at most one announcement of each kind, so the second is refused.
@@ -30,15 +31,16 @@ and the mails already handled.
 
 ## 4. What are the trade-offs?
 
-- A reminder after more than a week gives a second alert.
-- Two different drops with the same name in one week give one alert.
+- A reminder after more than five days gives a second alert.
+- Two different drops with the same name within five days give one alert.
 - The name stays as the first mail wrote it, even if a later one is better.
 - Columns that are only sometimes filled need checks, and each check is one more thing to change later.
 
 ## 5. How would I troubleshoot it?
 
 For a missing alert, find the announcement. `revision` says how many alerts it led to, and `first_announced_at` and
-`last_announced_at` show which mails were joined. If `revision` is 0, the mail was older than `connected_at`, or a website told first.
+`last_announced_at` show which mails were joined. If
+`revision` is 0, the mail was older than `connected_at`.
 
 **Cause a failure on purpose.** In `packages/domain/src/compare.ts`, in `spanOf`, change `Math.max(first, momentsOf` to
 `Math.max(last, momentsOf`. Guess how many alerts fifteen daily "New arrivals" will give, then run

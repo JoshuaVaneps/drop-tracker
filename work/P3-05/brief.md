@@ -22,7 +22,7 @@ result, and refuses a duplicate.
 
 | Criterion                                                          | Test or command                                 |
 | ------------------------------------------------------------------ | ----------------------------------------------- |
-| SCN-33, SCN-35, SCN-38 and SCN-43                                  | Unit tests, with builders in `packages/testing` |
+| SCN-33, SCN-35 and SCN-38                                          | Unit tests, with builders in `packages/testing` |
 | Comparing the same announcements twice gives no second event       | Unit test with cases generated at random        |
 | The database refuses a second copy of a message or an announcement | Integration test                                |
 | The migration keeps the rows P2 could store                        | Integration test on a filled database           |
@@ -30,7 +30,8 @@ result, and refuses a duplicate.
 
 ## Not in this slice
 
-Matching rules to events, or deliveries (P4-03). Reading the inbox on a schedule (P4-05).
+Matching rules to events, or deliveries (P4-03). SCN-43 moved there after review: joining an email with a website here would hide
+news from people who asked for only one of them. Reading the inbox on a schedule (P4-05).
 
 ## Watch for
 

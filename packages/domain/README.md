@@ -56,10 +56,10 @@ The database accepts each key once. Retrying gives the same key, and two differe
 | Name                  | What it is for                                                                                  |
 | --------------------- | ----------------------------------------------------------------------------------------------- |
 | `compareAnnouncement` | One announcement from an email against the known ones: what to remember, and whether it is news |
-| `wasAnnounced`        | Whether an email already told about what a website shows now                                    |
-| `NAMELESS`            | What to call a release without a name. Two of these are never the same release                  |
+| `NAMELESS`            | What to call a release without a name. Two of these are never joined by name alone              |
 
-The same name means the same release for a week after the first email, or after the release date if that is later.
+Give `compareAnnouncement` mails oldest first. The same name means the same release for five days after the first email, or after the
+release date if that is later.
 
 ## Shared with the API and the web apps
 

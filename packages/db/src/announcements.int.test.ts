@@ -49,6 +49,7 @@ const event = () => ({
   retailerId: sample.retailerId,
   type: 'DROP_ANNOUNCED' as const,
   announcementId,
+  announcementKind: 'DROP' as const,
   occurredAt: SEEN,
   dedupeKey: randomUUID(),
   payload: {},
@@ -90,14 +91,22 @@ describe('BE-01 an event is about exactly one thing', () => {
   test('a product, or an announcement', async () => {
     await expect(create({})).resolves.toBeDefined()
     await expect(
-      create({ type: 'NEW_PRODUCT', announcementId: null, productId: sample.productId }),
+      create({
+        type: 'NEW_PRODUCT',
+        announcementId: null,
+        announcementKind: null,
+        productId: sample.productId,
+      }),
     ).resolves.toBeDefined()
   })
 
   test.each([
     ['nothing', () => ({ announcementId: null })],
     ['both', () => ({ productId: sample.productId })],
-    ['an announcement, while its type is for products', () => ({ type: 'NEW_PRODUCT' })],
+    [
+      'an announcement, while its type is for products',
+      () => ({ type: 'NEW_PRODUCT', announcementKind: null }),
+    ],
     [
       'a product, while its type is for announcements',
       () => ({ announcementId: null, productId: sample.productId }),
@@ -109,6 +118,13 @@ describe('BE-01 an event is about exactly one thing', () => {
 
   test('and its announcement is of the same retailer', async () => {
     await expect(create({ retailerId: other.retailerId })).rejects.toMatchObject({ code: FOREIGN_KEY })
+  })
+
+  test('and its type is the kind of its announcement', async () => {
+    const sale = { type: 'SALE_ANNOUNCED', announcementKind: 'SALE' }
+    await expect(create(sale)).rejects.toMatchObject({ code: FOREIGN_KEY })
+    await expect(create({ type: 'SALE_ANNOUNCED' })).rejects.toThrow(/_check/)
+    await expect(create({ announcementKind: null })).rejects.toThrow(/_check/)
   })
 })
 
@@ -122,6 +138,8 @@ describe('BE-01 the database refuses what cannot be true', () => {
   const change = (data: object) => prisma.announcement.update({ where: { id: announcementId }, data })
   const rule = (data: object) => prisma.watchRule.update({ where: { id: sample.ada.ruleId }, data })
   const mail = (data: object) => prisma.mailMessage.create({ data: message(data) })
+  const box = (data: object) => prisma.inbox.update({ where: { id: inboxId }, data })
+  const LONG = 'x'.repeat(2_048)
 
   test.each([
     ['a day that also has a time', () => change({ releaseAt: SEEN })],
@@ -139,6 +157,15 @@ describe('BE-01 the database refuses what cannot be true', () => {
     ['a link that is not https', () => change({ pageUrl: 'javascript:alert(1)' })],
     ['a name as long as a mail', () => change({ name: 'x'.repeat(201) })],
     ['words as long as a mail', () => change({ releaseWords: 'x'.repeat(201) })],
+    ['a product address with a sentence in it', () => change({ productUrl: 'https://shop.example/a b' })],
+    ['a product address as long as a mail', () => change({ productUrl: `https://shop.example/${LONG}` })],
+    ['a page address as long as a mail', () => change({ pageUrl: `https://shop.example/${LONG}` })],
+    ['an address of nowhere', () => change({ productUrl: 'https://' })],
+    ['a mail id as long as a mail', () => mail({ externalId: LONG })],
+    ['a reader version as long as a mail', () => mail({ parserVersion: LONG })],
+    ['an inbox position as long as a mail', () => box({ position: LONG })],
+    ['an email address as the name of an inbox', () => box({ slug: ['ada', 'example.com'].join('@') })],
+    ['a name of an inbox as long as a mail', () => box({ slug: LONG })],
     ['an ignored mail that names a retailer', () => mail({ outcome: 'IGNORED' })],
     ['a mail that was read, of no retailer', () => mail({ retailerId: null })],
     ['a rule for nothing', () => rule({ monitorId: null })],
@@ -173,8 +200,10 @@ describe('SEC-1 what is private in a mail stays in the mail', () => {
   })
 
   test('the API reads announcements, and nothing about the inbox', async () => {
-    const found = await api[client].announcement.findMany({ where: { id: announcementId } })
+    const where = { id: announcementId }
+    const found = await api[client].announcement.findMany({ where, omit: { firstMessageId: true } })
     expect(found).toHaveLength(1)
+    await expect(api[client].announcement.findMany({ where })).rejects.toThrow(DENIED)
     await expect(api[client].inbox.findMany()).rejects.toThrow(DENIED)
     await expect(api[client].mailMessage.findMany()).rejects.toThrow(DENIED)
     await expect(api[client].announcement.updateMany({ data: { revision: 9 } })).rejects.toThrow(DENIED)

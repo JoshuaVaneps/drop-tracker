@@ -378,6 +378,7 @@ model Announcement {
   id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   retailerId       String           @map("retailer_id") @db.Uuid
   /// The first mail about it. One mail announces at most one of each kind, so two jobs reading it cannot both add one.
+  /// The API may not read this column, so its queries need `omit`.
   firstMessageId   String           @map("first_message_id") @db.Uuid
   kind             AnnouncementKind
   name             String
@@ -401,29 +402,32 @@ model Announcement {
   events       Event[]
 
   @@unique([firstMessageId, kind])
-  @@unique([id, retailerId])
+  /// The target of the key that keeps an event with the retailer and the kind it is about.
+  @@unique([id, retailerId, kind])
   @@index([retailerId, kind, lastAnnouncedAt(sort: Desc)])
   @@map("announcements")
 }
 
 /// Something worth telling, about exactly one product or one announcement.
 model Event {
-  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  monitorId      String    @map("monitor_id") @db.Uuid
-  retailerId     String    @map("retailer_id") @db.Uuid
-  type           EventType
-  announcementId String?   @map("announcement_id") @db.Uuid
-  productId      String?   @map("product_id") @db.Uuid
-  colorwayId     String?   @map("colorway_id") @db.Uuid
-  variantId      String?   @map("variant_id") @db.Uuid
-  occurredAt     DateTime  @map("occurred_at") @db.Timestamptz(3)
+  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  monitorId        String            @map("monitor_id") @db.Uuid
+  retailerId       String            @map("retailer_id") @db.Uuid
+  type             EventType
+  announcementId   String?           @map("announcement_id") @db.Uuid
+  /// The kind that `type` speaks of. The key below compares it with the kind of the announcement itself.
+  announcementKind AnnouncementKind? @map("announcement_kind")
+  productId        String?           @map("product_id") @db.Uuid
+  colorwayId       String?           @map("colorway_id") @db.Uuid
+  variantId        String?           @map("variant_id") @db.Uuid
+  occurredAt       DateTime          @map("occurred_at") @db.Timestamptz(3)
   /// The last guard against a duplicate alert.
-  dedupeKey      String    @unique @map("dedupe_key")
-  payload        Json
+  dedupeKey        String            @unique @map("dedupe_key")
+  payload          Json
 
   monitor      Monitor                @relation(fields: [monitorId], references: [id], onDelete: NoAction)
   retailer     Retailer               @relation(fields: [retailerId], references: [id], onDelete: NoAction)
-  announcement Announcement?          @relation(fields: [announcementId, retailerId], references: [id, retailerId], onDelete: NoAction, onUpdate: NoAction)
+  announcement Announcement?          @relation(fields: [announcementId, retailerId, announcementKind], references: [id, retailerId, kind], onDelete: NoAction, onUpdate: NoAction)
   product      Product?               @relation(fields: [productId, retailerId], references: [id, retailerId], onDelete: NoAction, onUpdate: NoAction)
   colorway     Colorway?              @relation(fields: [colorwayId, productId], references: [id, productId], onDelete: NoAction, onUpdate: NoAction)
   variant      Variant?               @relation(fields: [variantId, colorwayId], references: [id, colorwayId], onDelete: NoAction, onUpdate: NoAction)
