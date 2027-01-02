@@ -39,4 +39,6 @@ Both then looked at the fixes, and found six smaller faults, which are fixed too
 - A change between two pages that leaves the number of entries the same. One product can then be missed, and be told as new by the next scan.
 - A limit on how long an adapter may think. The two known slow pages are refused quickly. Running adapters in a worker thread that can be stopped would be
   stronger, and is worth deciding before the first real website.
+- A shop that changes half of its product ids, and half of the colors of the rest, between two scans. That is still read as news.
+- A product that stays but loses most of its many colors can have a healthy listing set aside. That gives no false alert, and a person has to look.
 - A flood of new products beside the old ones. It is read as real, because the old ones are still there.
