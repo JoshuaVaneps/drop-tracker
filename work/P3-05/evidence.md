@@ -1,14 +1,14 @@
 # Evidence for P3-05
 
-| Criterion                                                     | Test or command                                                                        | Commit  | CI run  |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------- | ------- |
-| Mail from before the connection gives no alert (SCN-33)       | `compare.test.ts`                                                                      | pending | pending |
-| A reminder is silent, and a changed date is news (SCN-35)     | `compare.test.ts`                                                                      | pending | pending |
-| No email changes known stock (SCN-38)                         | `compare.test.ts`; the event checks in `announcements.int.test.ts`                     | pending | pending |
-| Comparing again gives no second event                         | `compare.test.ts`: 400 random inboxes, each read three times                           | pending | pending |
-| The database refuses a second message or announcement         | `announcements.int.test.ts`, also with two writers at once                             | pending | pending |
-| The migration keeps every stored row                          | `upgrade.int.test.ts`: a row in every P2 table, before and after                       | pending | pending |
-| No column of the new tables has room for the text of an email | `announcements.int.test.ts` lists every text column, and tries to put too much in each | pending | pending |
+| Criterion                                                     | Test or command                                                                        | Commit    | CI run                                                                               |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------ |
+| Mail from before the connection gives no alert (SCN-33)       | `compare.test.ts`                                                                      | `9900e96` | [53222718597](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53222718597) |
+| A reminder is silent, and a changed date is news (SCN-35)     | `compare.test.ts`                                                                      | `9900e96` | [53222718597](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53222718597) |
+| No email changes known stock (SCN-38)                         | `compare.test.ts`; the event checks in `announcements.int.test.ts`                     | `9900e96` | [53222718597](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53222718597) |
+| Comparing again gives no second event                         | `compare.test.ts`: 400 random inboxes, each read three times                           | `9900e96` | [53222718597](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53222718597) |
+| The database refuses a second message or announcement         | `announcements.int.test.ts`, also with two writers at once                             | `9900e96` | [53222718597](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53222718597) |
+| The migration keeps every stored row                          | `upgrade.int.test.ts`: a row in every P2 table, before and after                       | `9900e96` | [53222718597](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53222718597) |
+| No column of the new tables has room for the text of an email | `announcements.int.test.ts` lists every text column, and tries to put too much in each | `9900e96` | [53222718597](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53222718597) |
 
 30 rules of the comparison were also broken on purpose, one at a time, and every break makes a test fail.
 
