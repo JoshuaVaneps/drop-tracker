@@ -2,16 +2,16 @@
 
 All tests are in `packages/domain/src/compare-scan.test.ts`, and each name starts with its scenario or rule.
 
-| Criterion                                                                | Test or command                                                                       | Commit  | CI run  |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- | ------- | ------- |
-| The first complete scan is a silent baseline (SCN-01)                    | Five tests, also for partial, empty and late scans                                    | pending | pending |
-| The same page again changes nothing but the time (SCN-02)                | One test                                                                              | pending | pending |
-| A new product or color is news once (SCN-03, SCN-06, SCN-07)             | Nine tests                                                                            | pending | pending |
-| Only confirmed stock makes a restock (SCN-04, SCN-05, SCN-10 to SCN-12)  | Ten tests                                                                             | pending | pending |
-| Other details are no news (SCN-08)                                       | Two tests                                                                             | pending | pending |
-| Missing or partial takes nothing away (SCN-09)                           | Three tests                                                                           | pending | pending |
-| Two pages that share what is known, neither silencing the other (SCN-13) | Eleven tests, and 600 random histories of two pages                                   | pending | pending |
-| The same scan twice gives no second event                                | 300 random histories of twelve scans, each scan read twice and then all of them again | pending | pending |
+| Criterion                                                                | Test or command                                                                       | Commit    | CI run                                                                               |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------ |
+| The first complete scan is a silent baseline (SCN-01)                    | Five tests, also for partial, empty and late scans                                    | `c251bfe` | [53240885947](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53240885947) |
+| The same page again changes nothing but the time (SCN-02)                | One test                                                                              | `c251bfe` | [53240885947](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53240885947) |
+| A new product or color is news once (SCN-03, SCN-06, SCN-07)             | Nine tests                                                                            | `c251bfe` | [53240885947](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53240885947) |
+| Only confirmed stock makes a restock (SCN-04, SCN-05, SCN-10 to SCN-12)  | Ten tests                                                                             | `c251bfe` | [53240885947](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53240885947) |
+| Other details are no news (SCN-08)                                       | Two tests                                                                             | `c251bfe` | [53240885947](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53240885947) |
+| Missing or partial takes nothing away (SCN-09)                           | Three tests                                                                           | `c251bfe` | [53240885947](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53240885947) |
+| Two pages that share what is known, neither silencing the other (SCN-13) | Eleven tests, and 600 random histories of two pages                                   | `c251bfe` | [53240885947](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53240885947) |
+| The same scan twice gives no second event                                | 300 random histories of twelve scans, each scan read twice and then all of them again | `c251bfe` | [53240885947](https://github.com/JoshuaVaneps/drop-tracker/actions/runs/53240885947) |
 
 Both random tests also remember stock in their own, simpler way. With two pages, every restock that should be told is, and no other.
 
