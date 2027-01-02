@@ -49,7 +49,10 @@ describe.each([
   afterEach(() => shop.close())
 
   const scan = (options: Partial<ScanOptions> = {}, changes: Partial<PageAdapter> = {}) =>
-    scanPage({ ...adapter, pauseMs: 0, ...changes }, { now: NOW, network: networkTo(shop.url), ...options })
+    scanPage(
+      { ...adapter, pauseMs: 0, minEntries: 2, ...changes },
+      { now: NOW, network: networkTo(shop.url), ...options },
+    )
   const scanned = async (...args: Parameters<typeof scan>): Promise<ScanResult> => {
     const result = await scan(...args)
     if (result.outcome !== 'read') throw new Error(JSON.stringify(result))
@@ -155,6 +158,21 @@ describe.each([
     },
   )
 
+  test('SCN-16 one product with many colors may leave, and one product may change its color', async () => {
+    const many = ['C01', 'C02', 'C03', 'C04', 'C05'].map((colorId) => buildProduct(1, { colorId }))
+    const others = catalog(5).slice(1)
+    const lastEntries = await entriesOf([...many, ...others])
+    if (typeof lastEntries === 'string') throw new Error(lastEntries)
+    expect(await entriesOf(others, { lastEntries })).toHaveLength(4)
+    const [other] = others
+    if (!other) throw new Error('no product')
+    const two = await entriesOf([other, buildProduct(9)])
+    if (typeof two === 'string') throw new Error(two)
+    expect(
+      await entriesOf([{ ...other, colorId: 'C08' }, buildProduct(8)], { lastEntries: two }),
+    ).toHaveLength(2)
+  })
+
   test('SCN-16 a few changes in a very short listing are believed', async () => {
     const lastEntries = await entriesOf(catalog(3))
     if (typeof lastEntries === 'string') throw new Error(lastEntries)
@@ -220,6 +238,8 @@ describe.each([
     })
     expect(result.items).toHaveLength(pageSize)
     expect(shop.requests).toHaveLength(1)
+    // With them, the next scan would say "unchanged" and look healthy.
+    expect(await scan({}, { maxPages: 1 })).not.toHaveProperty('validators')
   })
 
   test('a listing that changes between two pages is not complete', async () => {
@@ -289,6 +309,14 @@ describe('SCN-16 a page that an adapter cannot read', () => {
       throw new Error('a secret of the page')
     })
     expect(result).toEqual({ outcome: 'quarantined', reason: 'could not be read' })
+  })
+
+  test('is set aside also when it has very many mistakes', async () => {
+    const result = await scan(() => ({
+      ok: true,
+      value: { items: [{ variants: Array<object>(90_000).fill({}) }], total: 1, next: undefined },
+    }))
+    expect(result).toMatchObject({ outcome: 'quarantined' })
   })
 
   test('is set aside when one item is wrong, without repeating it', async () => {

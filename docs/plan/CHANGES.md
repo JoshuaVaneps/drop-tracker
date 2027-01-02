@@ -185,8 +185,9 @@ not overwrite confirmed stock. *Why:* the plan says what to do with a partial sc
 between. Each of these would have given false alerts or hidden real ones.
 
 **33. When a page is believed (section 7).** *Change:* if any page of a listing fails, the whole scan fails. A scan is set aside when it has
-fewer entries than the adapter says a healthy listing has, when a price is in another currency, or when most of the last accepted scan is missing:
-more than half of it, or all of it if it had fewer than four entries. An entry is one color of one product. "Has it changed?" is asked
+fewer entries than the adapter says a healthy listing has, when a price is in another currency, or when most of the last
+accepted scan is missing: more than half of its products, or of the colors of the products that are still there, or all of them if there were
+fewer than four. "Has it changed?" is asked
 only about listings of one page, and again in full after a new parser. Three scans in a row that are set aside pause the source, and so does a
 403 at once. Another failure waits one interval, and then twice as long each time. A listing that is never read to its end counts as
 degraded. Compressed answers are refused.

@@ -176,6 +176,8 @@ async function ask(
   { network, validators, stop }: { network: Network; validators: Validators; stop: AbortSignal },
 ): Promise<IncomingMessage | undefined> {
   const addresses = await network.resolve(url.hostname)
+  // Looking up a name cannot be stopped, so it may have ended too late.
+  stop.throwIfAborted()
   const [address] = addresses
   if (address === undefined || !addresses.every(isPublicAddress)) return undefined
 

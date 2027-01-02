@@ -3,7 +3,7 @@ import { check, refuse, scanResultSchema } from '@drop-tracker/domain'
 import type { Result, ScanResult } from '@drop-tracker/domain'
 import { safeFetch } from '../safe-fetch.js'
 import type { FetchProblem, Network, Validators } from '../safe-fetch.js'
-import type { PageAdapter, ParsedPage } from './adapter.js'
+import type { PageAdapter } from './adapter.js'
 
 /** They belong to one parser. A new one has to see the page again, or its corrections would wait for the shop to change something. */
 export interface PageValidators extends Validators {
@@ -17,7 +17,7 @@ export type PageOutcome =
       scan: ScanResult
       /** What was listed, one text for each color of each product. Keep it for `lastEntries` of the next scan. */
       entries: string[]
-      /** For the next scan. Missing when there were several pages: the first says nothing about the others. */
+      /** For the next scan. Missing when there were several pages, because the first says nothing about the others, and when it was not the whole listing. */
       validators?: PageValidators
     }
   /** The same page as last time. It is healthy, and not empty. */
@@ -41,13 +41,22 @@ export interface ScanOptions {
 /** With fewer entries than this, a few changes are no sign of anything. */
 const ENOUGH_TO_JUDGE = 4
 
-function parsed(adapter: PageAdapter, html: string): Result<ParsedPage> {
+/** Whatever a page makes of our code, it is a refusal and not an error. A page with very many mistakes can even be too much for `check`. */
+function attempt<T>(read: () => Result<T>): Result<T> {
   try {
-    return adapter.parse(html)
+    return read()
   } catch {
     return refuse('could not be read')
   }
 }
+
+function areMostlyGone(last: ReadonlySet<string>, now: ReadonlySet<string>): boolean {
+  const stillThere = [...last].filter((one) => now.has(one)).length
+  return last.size > 0 && (stillThere === 0 || (last.size >= ENOUGH_TO_JUDGE && stillThere * 2 < last.size))
+}
+
+const entryOf = (product: string, color: string | null | undefined) => JSON.stringify([product, color])
+const productOf = (entry: string) => (JSON.parse(entry) as [string, string | null])[0]
 
 /** Reads a retailer's listing, from its first page to observations that can be compared. */
 export async function scanPage(
@@ -81,7 +90,7 @@ export async function scanPage(
       const { problem, reason, retryAfterMs } = page
       return { outcome: 'failed', problem, reason, ...(retryAfterMs !== undefined && { retryAfterMs }) }
     }
-    const read = parsed(adapter, page.body)
+    const read = attempt(() => adapter.parse(page.body))
     if (!read.ok) return { outcome: 'quarantined', reason: read.reason }
     if (visited.size === 0) first = page.validators
     visited.add(address)
@@ -93,13 +102,15 @@ export async function scanPage(
     address = next === undefined ? undefined : new URL(next, page.address).href
   }
 
-  const result = check(scanResultSchema, {
-    items,
-    complete: false,
-    parserVersion: adapter.parserVersion,
-    fetchedAt: now.toISOString(),
-    warnings: [],
-  })
+  const result = attempt(() =>
+    check(scanResultSchema, {
+      items,
+      complete: false,
+      parserVersion: adapter.parserVersion,
+      fetchedAt: now.toISOString(),
+      warnings: [],
+    }),
+  )
   if (!result.ok) return { outcome: 'quarantined', reason: result.reason }
   const scan = result.value
 
@@ -111,18 +122,18 @@ export async function scanPage(
     return { outcome: 'quarantined', reason: 'a price is in another currency' }
 
   const entries = new Set(
-    scan.items.map(({ externalProductId, externalColorId }) =>
-      JSON.stringify([externalProductId, externalColorId]),
-    ),
+    scan.items.map(({ externalProductId, externalColorId }) => entryOf(externalProductId, externalColorId)),
   )
   if (entries.size < adapter.minEntries)
     return { outcome: 'quarantined', reason: 'the listing is empty, or nearly' }
-  // A page that broke, or a retailer that changed its ids. The second would make everything look new.
-  const last = new Set(lastEntries)
-  const stillThere = [...last].filter((entry) => entries.has(entry)).length
-  const mostAreGone = last.size >= ENOUGH_TO_JUDGE && stillThere * 2 < last.size
-  if (last.size > 0 && (stillThere === 0 || mostAreGone))
-    return { outcome: 'quarantined', reason: 'most of the last scan is missing' }
+  // A page that broke, or a retailer that changed its ids. The second would make everything look new. Colors are judged only for the
+  // products that are still there: else one product with many colors would count for many products when it leaves.
+  const products = new Set([...entries].map(productOf))
+  const colors = lastEntries.filter((entry) => products.has(productOf(entry)))
+  if (areMostlyGone(new Set(lastEntries.map(productOf)), products))
+    return { outcome: 'quarantined', reason: 'most products of the last scan are missing' }
+  if (colors.length > 1 && areMostlyGone(new Set(colors), entries))
+    return { outcome: 'quarantined', reason: 'most colors of the last scan are missing' }
 
   // The listing can change between two pages. Mostly the numbers do not agree then. They do when one entry left and another came.
   const isWhole = totals.size === 1 && totals.has(entries.size)
@@ -136,6 +147,8 @@ export async function scanPage(
     outcome: 'read',
     scan,
     entries: [...entries],
-    ...(visited.size === 1 && { validators: { ...first, parserVersion: adapter.parserVersion } }),
+    // Without them the next scan reads everything again, and does not take a listing that was cut off for a healthy one.
+    ...(visited.size === 1 &&
+      scan.complete && { validators: { ...first, parserVersion: adapter.parserVersion } }),
   }
 }

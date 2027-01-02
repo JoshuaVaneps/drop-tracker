@@ -238,6 +238,21 @@ describe('ARCH-3 an answer that is too much is cut off', () => {
     strange.close()
   })
 
+  test('a name that is found too late is not connected to', async () => {
+    const network = networkTo(url)
+    const late = { connections: 0 }
+    const resolve = () => new Promise<readonly string[]>((done) => setTimeout(done, 100, ['93.184.215.14']))
+    const request: typeof network.request = (...args) => {
+      late.connections++
+      return network.request(...args)
+    }
+    expect(await get(PAGE, { network: { resolve, request }, timeoutMs: 20 })).toMatchObject({
+      problem: 'timeout',
+    })
+    await new Promise((done) => setTimeout(done, 150))
+    expect(late.connections).toBe(0)
+  })
+
   test('stopped by us, which is not the fault of the website', async () => {
     handle = () => undefined
     expect(await get(PAGE, { signal: AbortSignal.timeout(50) })).toMatchObject({ problem: 'stopped' })

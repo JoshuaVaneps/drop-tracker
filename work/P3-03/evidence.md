@@ -14,11 +14,12 @@
 Paths are in `packages/adapters/src`, and `schema.int.test.ts` is in `packages/db`. The contract tests run for every adapter in their list, so a
 later adapter joins by adding its entry: a shop with the same controls, what its first product has to become, and a page built to be slow.
 
-61 protections were broken on purpose, one at a time, and every break makes a test fail.
+65 protections were broken on purpose, one at a time, and every break makes a test fail.
 
 Two independent reviews, one of them for security, then found faults that are fixed and have tests. The worst: an answer with status 101 made
 the fetch wait for ever, a page of 84 KB could stop the program for almost a minute, one failed scan hid the next restock, and new color ids
 looked like news. No way around the address checks was found.
+Both then looked at the fixes, and found six smaller faults, which are fixed too.
 
 ## What later slices need to know
 
@@ -28,7 +29,7 @@ looked like news. No way around the address checks was found.
   able to accept it, or the source stays paused.
 - **P4-02:** count failures in a row, and among them the doubtful scans in a row. A scan that we stopped ourselves counts as neither.
 - **P4-02:** the small random delay between sources, and the limit for each host, are not here.
-- **P4-02:** two failures in a row still make "out of stock" too old, as P3-02 says.
+- **P4-02:** two failures in a row still make "out of stock" too old, so a restock during that time is not told.
 - **P4:** a monitor may only run while its source is active.
 
 ## What this does not show

@@ -23,7 +23,7 @@ builds its listing. `scanPage` joins the two, follows the pages of the listing, 
   review found it by running them together.
 - **Small pages can be expensive.** Products written inside each other made our first version read the same text again at every level. A page of
   84 KB kept it busy for almost a minute. A time limit does not help, because the program cannot look at the clock while it calculates.
-- **Approval is a rule of the database too.** A website source cannot be active without the date its policy was checked, whatever code
+- **Approval is a rule of the database too.** A website source cannot be active without the date it was approved, whatever code
   tries to switch it on.
 
 ## 3. What alternatives exist?
