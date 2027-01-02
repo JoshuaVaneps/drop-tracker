@@ -171,7 +171,7 @@ not say how much, are kept and shown, without an alert. A reminder of a filled c
 *Why:* Joshua's choice on 1 January 2027, after ten real emails: both retailers send cart reminders that read like a sale.
 
 **31. When an email is a reminder (sections 5, 7, 8).** *Change:* the same kind and name from one retailer is the same release for five
-days after its first email, or after its release date if that is later. Then it is new again. A release gives a second alert only for
+days after its first email, or one day after its release date if that is later. Then it is new again. A release gives a second alert only for
 a new date that is still ahead, or for a sale that takes off more than ever before. A rule can now watch a whole retailer, or one
 monitored page. An email and a website always make their own events, and P4-03 joins them for each person (SCN-43).
 *Why:* counted from the last email, a weekly "New arrivals" would be one endless reminder. With a full week, whether the next one is

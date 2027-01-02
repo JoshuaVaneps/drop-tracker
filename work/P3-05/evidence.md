@@ -1,16 +1,16 @@
 # Evidence for P3-05
 
-| Criterion                                                 | Test or command                                                                        | Commit  | CI run  |
-| --------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------- | ------- |
-| Mail from before the connection gives no alert (SCN-33)   | `compare.test.ts`                                                                      | pending | pending |
-| A reminder is silent, and a changed date is news (SCN-35) | `compare.test.ts`                                                                      | pending | pending |
-| No email changes known stock (SCN-38)                     | `compare.test.ts`; the event checks in `announcements.int.test.ts`                     | pending | pending |
-| Comparing again gives no second event                     | `compare.test.ts`: 400 random inboxes, each read three times                           | pending | pending |
-| The database refuses a second message or announcement     | `announcements.int.test.ts`, also with two writers at once                             | pending | pending |
-| The migration keeps every stored row                      | `upgrade.int.test.ts`: a row in every P2 table, before and after                       | pending | pending |
-| No column has room for the text of an email               | `announcements.int.test.ts` lists every text column, and tries to put too much in each | pending | pending |
+| Criterion                                                     | Test or command                                                                        | Commit  | CI run  |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------- | ------- |
+| Mail from before the connection gives no alert (SCN-33)       | `compare.test.ts`                                                                      | pending | pending |
+| A reminder is silent, and a changed date is news (SCN-35)     | `compare.test.ts`                                                                      | pending | pending |
+| No email changes known stock (SCN-38)                         | `compare.test.ts`; the event checks in `announcements.int.test.ts`                     | pending | pending |
+| Comparing again gives no second event                         | `compare.test.ts`: 400 random inboxes, each read three times                           | pending | pending |
+| The database refuses a second message or announcement         | `announcements.int.test.ts`, also with two writers at once                             | pending | pending |
+| The migration keeps every stored row                          | `upgrade.int.test.ts`: a row in every P2 table, before and after                       | pending | pending |
+| No column of the new tables has room for the text of an email | `announcements.int.test.ts` lists every text column, and tries to put too much in each | pending | pending |
 
-27 rules of the comparison were also broken on purpose, one at a time, and every break makes a test fail.
+30 rules of the comparison were also broken on purpose, one at a time, and every break makes a test fail.
 
 Two independent reviews then found mistakes that no break could show, because the rule itself was wrong: a date moved by one day gave
 no alert, a weekly mail was lost when it came a minute early, and a sale that went from 50% to 20% and back gave a false alert. Each
@@ -32,5 +32,6 @@ is fixed and has a test.
 ## What this does not show
 
 - Anything being stored by the app. The tables are tested, and P4-05 writes to them.
-- That five days is the right length. It is a choice, in one constant.
+- That five days, and one day after the release, are the right lengths. They are choices, in two constants.
+- A weekly mail without a date, when the one before named a date about a week ahead. It counts as a reminder of that date.
 - Two jobs reading two different mails about the same release at the same moment. P4-05 has to prevent or repair that.

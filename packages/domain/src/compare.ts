@@ -54,18 +54,28 @@ export const NAMELESS = { DROP: 'New drop', RESTOCK: 'Restock', SALE: 'Sale' } a
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
 /**
- * How long the same name still means the same release: counted from the first mail, or from the release date if that is later.
- * Counted from the last mail, a weekly "New arrivals" would be one endless reminder. Clearly less than a week, or whether the next
- * weekly mail is news would depend on the minute it is sent.
+ * How long the same name still means the same release: five days from the first mail, or one day after the release date if that is
+ * later. Counted from the last mail, a weekly "New arrivals" would be one endless reminder. Clearly less than a week, or whether
+ * the next weekly mail is news would depend on the minute it is sent.
  */
 const STILL_THE_SAME = 5 * DAY
+const AFTER_RELEASE = DAY
 
-/** The first and last moment a release date can mean. A day starts in New York and ends in Los Angeles. */
-function momentsOf(release: Release): [number, number] | undefined {
+/** The last moment a release date can mean. A day ends in Los Angeles. */
+function endOf(release: Release): number | undefined {
   if (release.precision === 'unknown') return undefined
-  if (release.precision === 'time') return [Date.parse(release.at), Date.parse(release.at)]
-  const midnight = Date.parse(`${release.on}T00:00:00Z`)
-  return [midnight + 4 * HOUR, midnight + DAY + 8 * HOUR]
+  if (release.precision === 'time') return Date.parse(release.at)
+  return Date.parse(`${release.on}T00:00:00Z`) + DAY + 8 * HOUR
+}
+
+const ZONES = { CT: 'America/Chicago', MT: 'America/Denver', PT: 'America/Los_Angeles' } as const
+/** The day a person would name. Of a time, the day in the zone its own words name, and otherwise in New York. */
+function dayOf(release: Release): string | undefined {
+  if (release.precision === 'unknown') return undefined
+  if (release.precision === 'day') return release.on
+  const zone = /\b(?:CT|MT|PT)\b/.exec(release.words)?.[0] as keyof typeof ZONES | undefined
+  const timeZone = zone ? ZONES[zone] : 'America/New_York'
+  return new Intl.DateTimeFormat('en-CA', { timeZone }).format(Date.parse(release.at))
 }
 
 interface Span {
@@ -76,8 +86,9 @@ interface Span {
 function spanOf(known: KnownAnnouncement): Span {
   const first = Date.parse(known.firstAnnouncedAt)
   const last = Date.parse(known.lastAnnouncedAt)
-  const until = Math.max(first, momentsOf(known.release)?.[1] ?? first) + STILL_THE_SAME
-  return { first, last, until: Math.max(until, last) }
+  const released = endOf(known.release) ?? first
+  const until = Math.max(first + STILL_THE_SAME, released + AFTER_RELEASE, last)
+  return { first, last, until }
 }
 
 function isSameThing(mail: Announcement, known: KnownAnnouncement): boolean {
@@ -118,17 +129,15 @@ function newerRelease(
   now: Release,
   announcedAt: number,
 ): { release: Release; isNews: boolean } {
-  const moments = momentsOf(now)
-  if (!moments) return { release: before.precision === 'unknown' ? now : before, isNews: false }
-  const known = momentsOf(before)
-  // Two days are compared as days: as moments, one day and the next overlap between the time zones.
+  const end = endOf(now)
+  if (end === undefined) return { release: before.precision === 'unknown' ? now : before, isNews: false }
   const agrees =
-    before.precision === 'day' && now.precision === 'day'
-      ? before.on === now.on
-      : known !== undefined && moments[0] <= known[1] && known[0] <= moments[1]
+    before.precision === 'time' && now.precision === 'time'
+      ? endOf(before) === end
+      : dayOf(before) === dayOf(now)
   if (agrees) return { release: now.precision === 'time' ? now : before, isNews: false }
   // "Available since Monday" changes what we know, and there is nothing left to wait for.
-  return { release: now, isNews: moments[1] > announcedAt }
+  return { release: now, isNews: end > announcedAt }
 }
 
 /**

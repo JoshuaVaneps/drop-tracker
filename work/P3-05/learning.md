@@ -31,8 +31,8 @@ and the mails already handled.
 
 ## 4. What are the trade-offs?
 
-- A reminder after more than five days gives a second alert.
-- Two different drops with the same name within five days give one alert.
+- A reminder after more than five days gives a second alert, unless its release date is still ahead or was the day before.
+- Two different drops with the same name give one alert when the second comes within five days, or before the first is out.
 - The name stays as the first mail wrote it, even if a later one is better.
 - Columns that are only sometimes filled need checks, and each check is one more thing to change later.
 
@@ -42,8 +42,8 @@ For a missing alert, find the announcement. `revision` says how many alerts it l
 `last_announced_at` show which mails were joined. If
 `revision` is 0, the mail was older than `connected_at`.
 
-**Cause a failure on purpose.** In `packages/domain/src/compare.ts`, in `spanOf`, change `Math.max(first, momentsOf` to
-`Math.max(last, momentsOf`. Guess how many alerts fifteen daily "New arrivals" will give, then run
+**Cause a failure on purpose.** In `packages/domain/src/compare.ts`, in `spanOf`, change `first + STILL_THE_SAME` to
+`last + STILL_THE_SAME`. Guess how many alerts fifteen daily "New arrivals" will give, then run
 `pnpm exec vitest run --project node packages/domain`. Undo it with `git restore packages/domain/src/compare.ts`.
 
 ## 6. What should I understand independently of this project?

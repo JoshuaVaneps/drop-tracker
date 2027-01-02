@@ -8,7 +8,7 @@ const PRODUCT = 'https://shop.example/products/example-tee'
 const day = (n: number, time = '15:00') =>
   `${new Date(Date.UTC(2027, 0, n)).toISOString().slice(0, 10)}T${time}:00Z`
 const on = (date: string) => ({ precision: 'day', on: date, words: 'x' }) as const
-const at = (instant: string) => ({ precision: 'time', at: instant, words: 'x' }) as const
+const at = (instant: string, words = 'x') => ({ precision: 'time', at: instant, words }) as const
 const off = (percentOff?: number) => ({
   kind: 'SALE' as const,
   name: 'Winter Sale',
@@ -57,6 +57,23 @@ describe('SCN-35 a reminder is silent, and a changed date is news', () => {
     expect(all()).toMatchObject([{ release: { on: moved } }])
   })
 
+  test.each([
+    ['a minute after midnight on the next day', on('2027-01-15'), at('2027-01-16T05:01:00Z', '12:01am ET')],
+    ['the day before such a time', at('2027-01-16T05:01:00Z', '12:01am ET'), on('2027-01-15')],
+    ['another time on the same day', at('2027-01-15T15:00:00Z'), at('2027-01-15T18:00:00Z')],
+  ])('%s is another date', (_, before, now) => {
+    const { read, all } = inbox()
+    read({ announcedAt: day(4), release: before })
+    expect(read({ announcedAt: day(5), release: now })).toBe('NEW_DATE')
+    expect(all()).toMatchObject([{ release: now }])
+  })
+
+  test('a day is still ahead while it lasts in Los Angeles', () => {
+    const { read } = inbox()
+    read({ announcedAt: day(4), release: { precision: 'unknown' } })
+    expect(read({ announcedAt: day(6, '05:00'), release: on('2027-01-05') })).toBe('NEW_DATE')
+  })
+
   test('a date for a release that had none is news', () => {
     const { read } = inbox()
     read({ announcedAt: day(4), release: { precision: 'unknown' } })
@@ -66,7 +83,12 @@ describe('SCN-35 a reminder is silent, and a changed date is news', () => {
   test.each([
     ['the time of a known day', on('2027-01-08'), at('2027-01-08T15:00:00Z'), { precision: 'time' }],
     // Nine in the evening in Los Angeles is already the next day in UTC.
-    ['a late time on a known day', on('2027-01-08'), at('2027-01-09T05:00:00Z'), { precision: 'time' }],
+    [
+      'a late time on a known day',
+      on('2027-01-08'),
+      at('2027-01-09T05:00:00Z', '9pm PT'),
+      { precision: 'time' },
+    ],
     ['the day of a known time', at('2027-01-08T15:00:00Z'), on('2027-01-08'), { precision: 'time' }],
     ['no date', on('2027-01-08'), { precision: 'unknown', words: 'soon' } as const, { on: '2027-01-08' }],
   ])('%s is no change of date, and the exact one is kept', (_, before, now, kept) => {
@@ -139,12 +161,20 @@ describe('P3-05 a wrong match would hide an alert', () => {
     ).toEqual(['FIRST', 'FIRST', 'FIRST', 'FIRST'])
   })
 
-  test('a release that is still ahead stays the same one until five days after it', () => {
+  test('a weekly mail is news too when the one before named a date', () => {
+    const { read } = inbox()
+    read({ announcedAt: day(4), name: 'New arrivals', release: on('2027-01-06') })
+    expect(read({ announcedAt: day(11), name: 'New arrivals', release: { precision: 'unknown' } })).toBe(
+      'FIRST',
+    )
+  })
+
+  test('a release that is still ahead stays the same one until the day after it', () => {
     const { read } = inbox()
     read({ announcedAt: day(1), release: on('2027-02-01') })
     expect(read({ announcedAt: day(30), release: on('2027-02-01') })).toBe('silent')
-    expect(read({ announcedAt: day(37), release: { precision: 'unknown' } })).toBe('silent')
-    expect(read({ announcedAt: day(42), release: { precision: 'unknown' } })).toBe('FIRST')
+    expect(read({ announcedAt: day(33), release: { precision: 'unknown' } })).toBe('silent')
+    expect(read({ announcedAt: day(35), release: { precision: 'unknown' } })).toBe('FIRST')
   })
 
   test.each(['DROP', 'RESTOCK', 'SALE'] as const)('two times %s without a name are two releases', (kind) => {
