@@ -429,7 +429,7 @@ describe('SCN-13 two pages that share what is known do not silence each other', 
     expect(b(1, [P1, color('C2')])).toEqual([])
   })
 
-  test('a size with and without the id of its color is one size, and comes back once', () => {
+  test('a size with and without the id of its color comes back once', () => {
     const { source, products } = twoPages()
     const [a, b] = [source(), source()]
     a(0, [sizes({ M: 'OUT_OF_STOCK' })])
@@ -439,20 +439,67 @@ describe('SCN-13 two pages that share what is known do not silence each other', 
     expect(b(1.1, [plain('IN_STOCK')])).toEqual([])
   })
 
+  test('also when two colors have that size', () => {
+    const { source } = twoPages()
+    const [a, b] = [source(), source()]
+    const other = color('C2', { variants: buildSizes({ M: 'OUT_OF_STOCK' }) })
+    a(0, [sizes({ M: 'OUT_OF_STOCK' }), other])
+    b(0.1, [plain('OUT_OF_STOCK')])
+    expect(a(1, [sizes({ M: 'IN_STOCK' }), other])).toHaveLength(1)
+    expect(b(1.1, [plain('IN_STOCK')])).toEqual([])
+  })
+
+  test.each([
+    ['first', true],
+    ['last', false],
+  ])('a listing without an id, shown %s, says nothing about a color that has one', (_, isFirst) => {
+    const { scan, state } = page()
+    const both = (withId: Availability, without: Availability) =>
+      isFirst ? [plain(without), sizes({ M: withId })] : [sizes({ M: withId }), plain(without)]
+    scan(both('OUT_OF_STOCK', 'IN_STOCK'))
+    expect(scan(both('OUT_OF_STOCK', 'IN_STOCK'))).toEqual([])
+    expect(scan(both('IN_STOCK', 'OUT_OF_STOCK'))).toMatchObject([{ type: 'RESTOCK', externalColorId: 'C1' }])
+    const stored = state().products[0]?.colors.find((one) => one.externalColorId === 'C1')
+    expect(stored?.variants[0]?.availability).toBe('IN_STOCK')
+  })
+
+  test('while no stock changes there is no restock, with or without color ids', () => {
+    let seed = 20_270_104
+    const random = (below: number) => {
+      seed = (seed * 48_271) % 2_147_483_647
+      return seed % below
+    }
+    for (let round = 0; round < 300; round++) {
+      const { source } = twoPages()
+      const pages = [source(), source()]
+      const all = [undefined, 'C1', 'C2'].map((externalColorId) =>
+        buildObservation({
+          externalColorId,
+          variants: buildSizes({
+            M: random(2) > 0 ? 'IN_STOCK' : 'OUT_OF_STOCK',
+            L: random(2) > 0 ? 'IN_STOCK' : 'OUT_OF_STOCK',
+          }),
+        }),
+      )
+      for (let n = 1; n <= 12; n++) {
+        const items = all.filter(() => random(3) > 0)
+        if (random(2) > 0) items.reverse()
+        const events = pages[random(2)]?.(n, items, random(4) > 0) ?? []
+        expect({ round, n, types: types(events).filter((type) => type === 'RESTOCK') }).toEqual({
+          round,
+          n,
+          types: [],
+        })
+      }
+    }
+  })
+
   test('a scan from before the baseline of its page tells no color, also when the other page knew the product', () => {
     const { source } = twoPages()
     const [a, b] = [source(), source()]
     a(0, [P1])
     b(5, [P1])
     expect(b(3, [P1, color('C2')])).toEqual([])
-  })
-
-  test('without an id, a size that two colors have is not given to either', () => {
-    const { source, products } = twoPages()
-    const [a, b] = [source(), source()]
-    a(0, [P1, color('C2')])
-    b(0.1, [plain('IN_STOCK')])
-    expect(products()[0]?.colors.map((one) => one.externalColorId)).toEqual(['C1', 'C2', null])
   })
 })
 

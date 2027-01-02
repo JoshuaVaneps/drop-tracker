@@ -16,8 +16,10 @@ a new product, a new color or a restock. It is the website path. It runs on inve
 - **The first scan is silent.** Everything on it is new to us, and nothing on it is new.
 - **Colors wait for a complete scan.** A partial scan may show one of three colors. The other two would look new the next time.
 - **One page does not silence another.** The pages of a retailer share what is known. If a page that may not tell also stored what it
-  saw, the other page would find nothing new, and nobody would ever hear of it. Our first version did this in four ways, and its tests
+  saw, the other page would find nothing new, and nobody would ever hear of it. Our first version did this in three ways, and its tests
   used only one page at a time. A review found it.
+- **No guessing which color is meant.** A size may be listed without the id of its color. Our first fix gave it to the only color that
+  had the size, and a second look showed that this writes the stock of one color onto another.
 
 ## 3. What alternatives exist?
 
@@ -32,6 +34,7 @@ a new product, a new color or a restock. It is the website path. It runs on inve
 - A restock during a long outage is not told.
 - A product that a second page shows first, in its first complete scan, is never news. The same goes for a color, the first time that
   page lists its product in full.
+- A page that gives its colors no id cannot tell of a restock once another listing has the same size with an id.
 - The whole catalog of a retailer is in memory during a comparison. That is fine for thousands of products, and not for millions.
 
 ## 5. How would I troubleshoot it?

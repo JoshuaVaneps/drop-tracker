@@ -163,12 +163,15 @@ export function compareScan(
 
     for (const seen of item.variants) {
       const { externalVariantId } = seen
-      // A page without color ids may show a size that another page shows with one. Kept twice, it would come back twice.
-      const homes = [...colors.values()].filter(
-        (one) => one.externalColorId !== null && findVariant(one, externalVariantId),
-      )
-      const home = homes.length === 1 ? homes[0]?.externalColorId : undefined
-      const color = colorOf(externalColorId ?? home ?? null)
+      // Without the id of its color, a size may be one that we know under an id, or the same size of another color. Nobody can tell, so
+      // it proves nothing.
+      const isAmbiguous =
+        externalColorId === undefined &&
+        [...colors.values()].some(
+          (one) => one.externalColorId !== null && findVariant(one, externalVariantId),
+        )
+      if (isAmbiguous) continue
+      const color = colorOf(externalColorId ?? null)
       const was = findVariant(color, externalVariantId)
       const { variant, isRestock } = compareVariant(seen, was)
       const variants = was
