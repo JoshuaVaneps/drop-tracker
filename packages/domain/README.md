@@ -61,6 +61,20 @@ The database accepts each key once. Retrying gives the same key, and two differe
 Give `compareAnnouncement` mails oldest first. The same name means the same release for five days after the first email, or for
 one day after the release date if that is later.
 
+## What changed on a page
+
+`compareScan` takes one scan and everything known of that retailer and region, and returns what to remember and the events.
+
+```ts
+const { next, events } = compareScan(scan, known, {
+  outOfStockFreshMs: 2.5 * intervalMs,
+  hasReliableStock: true,
+})
+```
+
+Only a complete scan confirms stock, and what a scan does not show says nothing. `outOfStockFreshMs` is how long "out of stock" stays
+good evidence for a restock. Two intervals exactly would be too short, because a scan is always a little late.
+
 ## Shared with the API and the web apps
 
 `productEventTypeSchema`, `announcementEventTypeSchema`, `eventTypeSchema`, `availabilitySchema`, `watchRuleInputSchema`, `eventDtoSchema`, `meSchema`, `roleSchema`, `statusSchema`.

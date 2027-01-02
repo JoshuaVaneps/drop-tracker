@@ -178,6 +178,12 @@ monitored page. An email and a website always make their own events, and P4-03 j
 news would depend on the minute it is sent. A sale that grows from 30% to 50% was too small for an alert the first time. Joining email
 and website earlier would hide the news from people who asked for only one of them, and could hide a second real restock.
 
+**32. What counts as evidence on a page (section 7).** *Change:* only a complete scan confirms stock. A partial scan may still show a
+new product. A new color is news only when this source has listed the product in a complete scan before. An empty page is never a
+baseline. The first scan of a second source does not overwrite stock that the first source confirmed. *Why:* the plan says what to do
+with a partial scan and a second source, and not what happens in between. Each of these would have given false alerts or hidden a
+restock.
+
 ## Considered and kept
 
 - **Two frontends (SPA, then Next).** Extra work, but separate capstones require it. The SPA freezes once tagged.

@@ -1,6 +1,7 @@
 export * from './address.js'
 export * from './announcement.js'
 export * from './compare.js'
+export * from './compare-scan.js'
 export * from './contracts.js'
 export * from './keys.js'
 export * from './me.js'
