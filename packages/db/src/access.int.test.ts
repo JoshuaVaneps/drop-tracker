@@ -275,6 +275,7 @@ describe('BE-01 each database role can do its job and no more', () => {
       Object.fromEntries(rows.filter((r) => r.role === role).map((r) => [r.table, r.can]))
     // A star means some columns only.
     expect(grants('drop_tracker_api')).toEqual({
+      announcements: 'SELECT',
       colorways: 'SELECT',
       events: 'SELECT',
       manual_scan_requests: 'SELECT INSERT*',
@@ -291,8 +292,11 @@ describe('BE-01 each database role can do its job and no more', () => {
       watch_rules: 'SELECT INSERT UPDATE DELETE',
     })
     expect(grants('drop_tracker_worker')).toEqual({
+      announcements: 'SELECT INSERT UPDATE*',
       colorways: 'SELECT INSERT UPDATE',
       events: 'SELECT INSERT',
+      inboxes: 'SELECT UPDATE*',
+      mail_messages: 'SELECT INSERT UPDATE*',
       manual_scan_requests: 'SELECT UPDATE*',
       monitor_seen: 'SELECT INSERT UPDATE',
       monitors: 'SELECT UPDATE*',

@@ -170,6 +170,12 @@ starting value of a setting on the rule. Sales for members (VIPs) count too, and
 not say how much, are kept and shown, without an alert. A reminder of a filled cart and a personal code are not announcements at all.
 *Why:* Joshua's choice on 1 January 2027, after ten real emails: both retailers send cart reminders that read like a sale.
 
+**31. When an email is a reminder (sections 5, 7).** *Change:* the same kind and name from one retailer is the same release for a week
+after its first email, or after its release date if that is later. Then it is new again. A release gives a second alert only for a new
+date that is still ahead, or for a sale that takes off more than before. A rule can now watch a whole retailer, or one monitored page.
+*Why:* counted from the last email, a weekly "New arrivals" would be one endless reminder, and every drop after the first would be
+missed. A sale that grows from 30% to 50% was too small for an alert the first time.
+
 ## Considered and kept
 
 - **Two frontends (SPA, then Next).** Extra work, but separate capstones require it. The SPA freezes once tagged.

@@ -196,7 +196,7 @@
     {
       "id": "SCN-33",
       "behavior": "mail that was already in the inbox when it is first connected fills the calendar and creates no alert",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-05"
     },
     {
@@ -208,7 +208,7 @@
     {
       "id": "SCN-35",
       "behavior": "a reminder of a known release creates no second alert, and a changed release date creates one",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-05"
     },
     {
@@ -226,7 +226,7 @@
     {
       "id": "SCN-38",
       "behavior": "no email ever changes the known stock of a product",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-05"
     },
     {
@@ -256,7 +256,7 @@
     {
       "id": "SCN-43",
       "behavior": "an email and a website that name the same product address lead to one alert, and similar names alone do not join them",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-05"
     },
     {

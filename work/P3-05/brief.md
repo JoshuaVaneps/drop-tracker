@@ -1,6 +1,6 @@
 # P3-05 Announcement rules, and the tables for them
 
-Status: planned
+Status: in-progress
 Capstones: FE-01, BE-01
 Read: `method/adr/0010-announcements-are-not-stock.md`, `docs/plan/05-database-identity.md`, `work/scenarios.json`
 

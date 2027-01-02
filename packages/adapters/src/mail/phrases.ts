@@ -1,4 +1,4 @@
-import { canonicalAddress, cleanText } from '@drop-tracker/domain'
+import { NAMELESS, canonicalAddress, cleanText } from '@drop-tracker/domain'
 import type { AddressRules, Announcement, Release, Sale } from '@drop-tracker/domain'
 import { releaseFrom, sentencesOf } from './dates.js'
 import type { Message } from './message.js'
@@ -199,7 +199,7 @@ function offerIn(
     ...terms.filter((line) => percentagesIn([line]).length === 0 || isAboutIt(line)),
   ]
   return {
-    name: named ?? (largest > 0 ? `${upTo ? 'Up to ' : ''}${largest}% off` : 'Sale'),
+    name: named ?? (largest > 0 ? `${upTo ? 'Up to ' : ''}${largest}% off` : NAMELESS.SALE),
     sale: {
       ...(largest > 0 && { percentOff: largest }),
       upTo,
@@ -284,11 +284,11 @@ export function announcementsIn(
   const items: Announcement[] = []
   if (drop || restock !== undefined) {
     const release = releaseFrom([subject, ...lead.filter((line) => !aboutOffer(line))], arrived)
-    if (drop) items.push(released(titleFrom(subject, message.readerNames) ?? 'New drop', 'DROP', release))
+    if (drop) items.push(released(titleFrom(subject, message.readerNames) ?? NAMELESS.DROP, 'DROP', release))
     // A restock further down has its own line, and only that line can say when.
     if (restock !== undefined) {
       const own = restock === subject && !drop ? release : releaseFrom([restock], arrived)
-      items.push(released(titleFrom(restock, message.readerNames) ?? 'Restock', 'RESTOCK', own))
+      items.push(released(titleFrom(restock, message.readerNames) ?? NAMELESS.RESTOCK, 'RESTOCK', own))
     }
   }
   if (offer) {

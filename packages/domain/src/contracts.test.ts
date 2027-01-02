@@ -16,8 +16,16 @@ describe('FE-01 shared contracts', () => {
     expect(watchRuleInputSchema.parse(rule).sizes).toEqual(['L'])
   })
 
+  test('accept a rule for a whole retailer, and for announcements', () => {
+    const { monitorId, ...rest } = rule
+    const input = { ...rest, retailerId: monitorId, eventTypes: ['DROP_ANNOUNCED', 'NEW_PRODUCT'] }
+    expect(watchRuleInputSchema.safeParse(input).success).toBe(true)
+  })
+
   test.each([
     ['an unknown field, such as a user id', { ...rule, userId: 'someone-else' }],
+    ['neither a retailer nor a page', { ...rule, monitorId: undefined }],
+    ['both a retailer and a page', { ...rule, retailerId: rule.monitorId }],
     ['no event type', { ...rule, eventTypes: [] }],
     ['an id that is not a UUID', { ...rule, monitorId: '1' }],
     ['more filters than allowed', { ...rule, sizes: Array.from({ length: 51 }, (_, i) => `S${i}`) }],
