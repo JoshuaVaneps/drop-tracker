@@ -5,13 +5,20 @@ import { safeFetch } from '../safe-fetch.js'
 import type { FetchProblem, Network, Validators } from '../safe-fetch.js'
 import type { PageAdapter, ParsedPage } from './adapter.js'
 
+/** They belong to one parser. A new one has to see the page again, or its corrections would wait for the shop to change something. */
+export interface PageValidators extends Validators {
+  parserVersion: string
+}
+
 /** Only `read` has anything to compare, so whatever else happens leaves what we know alone. */
 export type PageOutcome =
   | {
       outcome: 'read'
       scan: ScanResult
+      /** What was listed, one text for each color of each product. Keep it for `lastEntries` of the next scan. */
+      entries: string[]
       /** For the next scan. Missing when there were several pages: the first says nothing about the others. */
-      validators?: Validators
+      validators?: PageValidators
     }
   /** The same page as last time. It is healthy, and not empty. */
   | { outcome: 'unchanged' }
@@ -22,16 +29,16 @@ export type PageOutcome =
 
 export interface ScanOptions {
   now: Date
-  validators?: Validators | undefined
-  /** The products of the last scan that was accepted. */
-  lastProductIds?: readonly string[]
+  validators?: PageValidators | undefined
+  /** The `entries` of the last scan that was accepted. */
+  lastEntries?: readonly string[]
   signal?: AbortSignal
   timeoutMs?: number
   maxBytes?: number
   network?: Network
 }
 
-/** With fewer products than this, a few changes are no sign of anything. */
+/** With fewer entries than this, a few changes are no sign of anything. */
 const ENOUGH_TO_JUDGE = 4
 
 function parsed(adapter: PageAdapter, html: string): Result<ParsedPage> {
@@ -45,7 +52,7 @@ function parsed(adapter: PageAdapter, html: string): Result<ParsedPage> {
 /** Reads a retailer's listing, from its first page to observations that can be compared. */
 export async function scanPage(
   adapter: PageAdapter,
-  { now, validators, lastProductIds = [], signal, ...options }: ScanOptions,
+  { now, validators, lastEntries = [], signal, ...options }: ScanOptions,
 ): Promise<PageOutcome> {
   if (adapter.approvedOn === undefined) return { outcome: 'not-approved' }
 
@@ -66,7 +73,8 @@ export async function scanPage(
       ...options,
       site: adapter.site,
       signal,
-      validators: visited.size === 0 ? validators : undefined,
+      validators:
+        visited.size === 0 && validators?.parserVersion === adapter.parserVersion ? validators : undefined,
     })
     if (page.status === 'unchanged') return { outcome: 'unchanged' }
     if (page.status === 'failed') {
@@ -95,22 +103,39 @@ export async function scanPage(
   if (!result.ok) return { outcome: 'quarantined', reason: result.reason }
   const scan = result.value
 
-  const ids = new Set(scan.items.map(({ externalProductId }) => externalProductId))
-  if (ids.size === 0) return { outcome: 'quarantined', reason: 'the listing is empty' }
-  // A page that broke, or a retailer that changed its ids. The second would make everything look new.
-  const stillThere = lastProductIds.filter((id) => ids.has(id)).length
-  if (lastProductIds.length >= ENOUGH_TO_JUDGE && stillThere * 2 < lastProductIds.length)
-    return { outcome: 'quarantined', reason: 'most products of the last scan are missing' }
+  if (
+    scan.items.some((item) =>
+      item.variants.some((one) => (one.currency ?? adapter.currency) !== adapter.currency),
+    )
+  )
+    return { outcome: 'quarantined', reason: 'a price is in another currency' }
 
   const entries = new Set(
     scan.items.map(({ externalProductId, externalColorId }) =>
       JSON.stringify([externalProductId, externalColorId]),
     ),
   )
-  // The listing can change between two pages. Then one entry is shown twice or not at all, and the numbers do not agree.
+  if (entries.size < adapter.minEntries)
+    return { outcome: 'quarantined', reason: 'the listing is empty, or nearly' }
+  // A page that broke, or a retailer that changed its ids. The second would make everything look new.
+  const last = new Set(lastEntries)
+  const stillThere = [...last].filter((entry) => entries.has(entry)).length
+  const mostAreGone = last.size >= ENOUGH_TO_JUDGE && stillThere * 2 < last.size
+  if (last.size > 0 && (stillThere === 0 || mostAreGone))
+    return { outcome: 'quarantined', reason: 'most of the last scan is missing' }
+
+  // The listing can change between two pages. Mostly the numbers do not agree then. They do when one entry left and another came.
   const isWhole = totals.size === 1 && totals.has(entries.size)
-  if (address !== undefined) scan.warnings.push('the listing has more pages than we may read')
+  if (address !== undefined)
+    scan.warnings.push(
+      visited.has(address) ? 'the pages lead in a circle' : 'the listing has more pages than we may read',
+    )
   else if (!isWhole) scan.warnings.push('the listing says it has another number of entries')
   else scan.complete = true
-  return { outcome: 'read', scan, ...(visited.size === 1 && { validators: first }) }
+  return {
+    outcome: 'read',
+    scan,
+    entries: [...entries],
+    ...(visited.size === 1 && { validators: { ...first, parserVersion: adapter.parserVersion } }),
+  }
 }

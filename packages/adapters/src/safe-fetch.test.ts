@@ -1,4 +1,5 @@
 import { createServer } from 'node:http'
+import { createServer as createTcpServer } from 'node:net'
 import type { IncomingMessage, RequestOptions, ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { networkTo } from '@drop-tracker/testing'
@@ -149,7 +150,7 @@ describe('ARCH-3 only the public internet is reached', () => {
 
   test('the connection goes to the address that was checked, whatever the name gives later', async () => {
     let options: RequestOptions = {}
-    const network = networkTo(url, ['93.184.215.14'])
+    const network = networkTo(url, ['93.184.215.14', '2606:4700::1111'])
     await get(PAGE, {
       network: {
         ...network,
@@ -165,7 +166,13 @@ describe('ARCH-3 only the public internet is reached', () => {
     options.lookup?.('shop.example', { all: true }, (...one) => found.push(one))
     expect(found).toEqual([
       [null, '93.184.215.14', 4],
-      [null, [{ address: '93.184.215.14', family: 4 }]],
+      [
+        null,
+        [
+          { address: '93.184.215.14', family: 4 },
+          { address: '2606:4700::1111', family: 6 },
+        ],
+      ],
     ])
   })
 })
@@ -218,6 +225,17 @@ describe('ARCH-3 an answer that is too much is cut off', () => {
   test('too slow: the name is never found', async () => {
     const network = { ...networkTo(url), resolve: () => new Promise<string[]>(() => undefined) }
     expect(await get(PAGE, { network, timeoutMs: 50 })).toMatchObject({ problem: 'timeout' })
+  })
+
+  test('an answer that ends the connection without an error', async () => {
+    const strange = createTcpServer((socket) => {
+      socket.on('error', () => undefined)
+      socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\r\n')
+    })
+    await new Promise<void>((resolve) => strange.listen(0, '127.0.0.1', resolve))
+    const network = networkTo(`http://127.0.0.1:${(strange.address() as AddressInfo).port}`)
+    expect(await get(PAGE, { network, timeoutMs: 2_000 })).toMatchObject({ problem: 'unreachable' })
+    strange.close()
   })
 
   test('stopped by us, which is not the fault of the website', async () => {
@@ -300,6 +318,15 @@ describe('FE-01 asking whether a page changed', () => {
       'if-none-match': '"a"',
       'if-modified-since': validators.lastModified,
     })
+  })
+
+  test('what another page gave is not kept for this one', async () => {
+    handle = (req, res) => {
+      if (req.url === '/new') answer(302, { location: '/newer' })(req, res)
+      else answer(200, { etag: '"b"' })(req, res)
+    }
+    const result = await get()
+    expect(result).toHaveProperty('validators', {})
   })
 
   test('it is not sent along to another page', async () => {

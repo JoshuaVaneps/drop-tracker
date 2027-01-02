@@ -43,11 +43,13 @@ function readCard(card: Tag): Result<object> {
 export const fakeRetailer: PageAdapter = {
   retailer: 'example-outfitters',
   region: 'US',
+  currency: 'USD',
   // It is ours, and its host cannot exist: `.example` is reserved.
   approvedOn: '2027-01-01',
   parserVersion: '1',
   address: ADDRESS,
   site: { hosts: HOSTS, paths: ['/new-arrivals'], query: ['page'] },
+  minEntries: 2,
   maxPages: 3,
   pauseMs: 0,
   hasReliableStock: true,

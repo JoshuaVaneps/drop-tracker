@@ -184,11 +184,15 @@ baseline. What a source sees and may not tell is left for the source that may: a
 not overwrite confirmed stock. *Why:* the plan says what to do with a partial scan and a second source, and not what happens in
 between. Each of these would have given false alerts or hidden real ones.
 
-**33. When a page is believed (section 7).** *Change:* if any page of a listing fails, the whole scan fails. A scan is set aside when more than
-half of the products of the last accepted one are missing, if that had at least four. "Has it changed?" is asked only about listings of one
-page. Three scans in a row that are set aside pause the source, and so does a 403 at once. Compressed answers are refused.
-*Why:* the plan asks for a check on sudden drops without a number. The same rule also catches a shop that gives all its products new ids,
-which would otherwise look like a whole new catalog. The first page of a long listing can be unchanged while the second is not.
+**33. When a page is believed (section 7).** *Change:* if any page of a listing fails, the whole scan fails. A scan is set aside when it has
+fewer entries than the adapter says a healthy listing has, when a price is in another currency, or when most of the last accepted scan is missing:
+more than half of it, or all of it if it had fewer than four entries. An entry is one color of one product. "Has it changed?" is asked
+only about listings of one page, and again in full after a new parser. Three scans in a row that are set aside pause the source, and so does a
+403 at once. Another failure waits one interval, and then twice as long each time. A listing that is never read to its end counts as
+degraded. Compressed answers are refused.
+*Why:* the plan asks for a check on sudden drops without a number. The same rule also catches a shop that gives its products or colors new
+ids, which would otherwise look like a whole new catalog. The first page of a long listing can be unchanged while the second is not. With
+a longer first wait, one failure would make every "out of stock" too old, and the next restock would never be told.
 
 ## Considered and kept
 

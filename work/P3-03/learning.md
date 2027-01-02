@@ -18,6 +18,11 @@ builds its listing. `scanPage` joins the two, follows the pages of the listing, 
 - **A good answer can still be a wrong page.** A robot check, an empty list and the German shop all arrive with status 200. They are set
   aside for a person, and what we knew stays as it was.
 - **Fetching never tries again by itself.** Two layers that both retry three times make nine requests. One place decides.
+- **The wait after a failure depends on another rule.** "Out of stock" is believed for two and a half intervals. Our first version waited two
+  intervals after one failure, so the next scan came after three, and a restock was lost without a trace. Each part was right alone. A
+  review found it by running them together.
+- **Small pages can be expensive.** Products written inside each other made our first version read the same text again at every level. A page of
+  84 KB kept it busy for almost a minute. A time limit does not help, because the program cannot look at the clock while it calculates.
 - **Approval is a rule of the database too.** A website source cannot be active without the date its policy was checked, whatever code
   tries to switch it on.
 
@@ -31,8 +36,9 @@ builds its listing. `scanPage` joins the two, follows the pages of the listing, 
 ## 4. What are the trade-offs?
 
 - If one page of a listing fails, the whole scan fails. That wastes the pages already read, and the next scan starts again.
-- A shop that replaces more than half of its listing at once is set aside, although it may be real. A person has to look.
+- A shop that replaces most of its listing at once is set aside, although it may be real. A person has to look.
 - "Has it changed?" is asked only about listings of one page. For longer ones, everything is read each time.
+- A listing with more pages than we may read never gives a restock. It is shown as degraded, so that somebody notices.
 - Compressed pages are not accepted. That costs traffic, and a small answer cannot grow into a huge one.
 - The list of private addresses is written by hand, and new ranges are added to the internet now and then.
 

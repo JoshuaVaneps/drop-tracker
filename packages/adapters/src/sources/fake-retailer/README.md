@@ -7,5 +7,5 @@ real website.
 - **Ids:** `data-product`, `data-color` and `data-variant`. They never change.
 - **Stock:** `data-stock` on each size, as `in`, `out` or `unknown`. Any other word refuses the page.
 - **Whole or not:** `data-total` on `<main>` says how many entries there are.
-- **Place:** `lang="en-US"`, prices in US dollars.
+- **Place:** `lang="en-US"`, prices in US dollars. Another language or currency refuses the page.
 - **Host:** `shop.example`. No such website can exist. Tests connect it to the shop on this machine with `networkTo`.

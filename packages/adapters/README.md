@@ -25,8 +25,8 @@ To see what the readers make of the samples in `private/mail/`: `node scripts/re
 ## Pages
 
 ```ts
-const outcome = await scanPage(adapter, { now, validators, lastProductIds })
-const { health, waitMs } = nextAttempt(outcome, { intervalMs, failuresInARow })
+const outcome = await scanPage(adapter, { now, validators, lastEntries })
+const { health, waitMs } = nextAttempt(outcome, { intervalMs, failuresInARow, doubtsInARow })
 ```
 
 | Step             | File                    | What it does                                                                                        |

@@ -175,22 +175,10 @@ async function ask(
   url: URL,
   { network, validators, stop }: { network: Network; validators: Validators; stop: AbortSignal },
 ): Promise<IncomingMessage | undefined> {
-  // Looking up a name cannot be stopped, but waiting for it can.
-  const addresses = await new Promise<readonly string[]>((resolve, reject) => {
-    stop.throwIfAborted()
-    stop.addEventListener(
-      'abort',
-      () => {
-        reject(new Error('stopped'))
-      },
-      { once: true },
-    )
-    network.resolve(url.hostname).then(resolve, reject)
-  })
+  const addresses = await network.resolve(url.hostname)
   const [address] = addresses
   if (address === undefined || !addresses.every(isPublicAddress)) return undefined
 
-  const family = isIP(address)
   return new Promise((resolve, reject) => {
     const request = network.request(
       {
@@ -198,11 +186,15 @@ async function ask(
         hostname: url.hostname,
         path: url.pathname + url.search,
         method: 'GET',
-        // A connection of its own, to the address that was just checked. Asking for the name again could give another one.
+        // A connection of its own, to an address that was just checked. Asking for the name again could give another one.
         agent: false,
         lookup: (_, options, callback) => {
-          if (options.all) callback(null, [{ address, family }])
-          else callback(null, address, family)
+          if (options.all)
+            callback(
+              null,
+              addresses.map((one) => ({ address: one, family: isIP(one) })),
+            )
+          else callback(null, address, isIP(address))
         },
         signal: stop,
         headers: {
@@ -216,11 +208,29 @@ async function ask(
       resolve,
     )
     request.on('error', reject)
+    // Some answers, such as 101, end the connection without an error. After an answer this does nothing.
+    request.on('close', () => {
+      reject(new Error('closed without an answer'))
+    })
     request.end()
   })
 }
 
-/** Reads one page. It never throws: whatever goes wrong is an answer. */
+/** Waits for something that may never end, until we stop. */
+function unlessStopped<T>(stop: AbortSignal, work: Promise<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    stop.addEventListener(
+      'abort',
+      () => {
+        reject(new Error('stopped'))
+      },
+      { once: true },
+    )
+    work.then(resolve, reject)
+  })
+}
+
+/** Reads one page. Whatever a server does, or does not do, is an answer and never an error that is thrown. */
 export async function safeFetch(
   address: string,
   {
@@ -234,8 +244,8 @@ export async function safeFetch(
 ): Promise<FetchResult> {
   const deadline = AbortSignal.timeout(timeoutMs)
   const stop = signal ? AbortSignal.any([signal, deadline]) : deadline
-  let next = address
-  try {
+  const read = async (): Promise<FetchResult> => {
+    let next = address
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
       const url = approved(next, site)
       if (!url.ok) return failed('refused', `${hop > 0 ? 'redirected to ' : ''}${url.reason}`)
@@ -261,13 +271,17 @@ export async function safeFetch(
           status: 'ok',
           body: body.toString('utf8'),
           address: url.value.href,
-          validators: { etag: headers.etag, lastModified: headers['last-modified'] },
+          validators: hop === 0 ? { etag: headers.etag, lastModified: headers['last-modified'] } : {},
         }
       } finally {
         response.destroy()
       }
     }
     return failed('unexpected', 'too many redirects')
+  }
+  try {
+    stop.throwIfAborted()
+    return await unlessStopped(stop, read())
   } catch {
     if (signal?.aborted) return failed('stopped', 'we stopped it')
     if (deadline.aborted) return failed('timeout', `no full answer within ${timeoutMs} ms`)
