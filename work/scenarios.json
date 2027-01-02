@@ -82,19 +82,19 @@
     {
       "id": "SCN-14",
       "behavior": "a failed source or changed page structure is recorded as an error, leaves confirmed states alone and creates no event",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-03"
     },
     {
       "id": "SCN-15",
       "behavior": "a 429 with Retry-After, a 403 or a timeout leads to a safe delay or pause, visible health and no event",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-03"
     },
     {
       "id": "SCN-16",
       "behavior": "a malformed page, wrong locale, challenge page or suspiciously empty catalog is quarantined and creates no event",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-03"
     },
     {
@@ -286,7 +286,7 @@
     {
       "id": "SCN-48",
       "behavior": "a website source without a recorded approval cannot be switched on and is never fetched",
-      "status": "not-built",
+      "status": "built",
       "workItem": "P3-03"
     },
     {

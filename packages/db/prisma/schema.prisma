@@ -145,7 +145,7 @@ model Retailer {
   @@map("retailers")
 }
 
-/// One approved page or feed. Inactive until its approval is recorded.
+/// One approved page or feed. A check keeps it inactive until `policyCheckedAt` records its approval.
 model Source {
   id                 String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   retailerId         String     @map("retailer_id") @db.Uuid

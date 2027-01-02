@@ -1,6 +1,6 @@
 # Adapters
 
-The only code that reads retailers' mail and pages (ARCH-3). Pages come in P3-03, and only from sources with an approved record.
+The only code that reads retailers' mail and pages (ARCH-3). Pages are read only from websites with an approved record, and there is none yet.
 
 ## Mail
 
@@ -21,3 +21,21 @@ const outcome = await readMail(summary, { source, readers: mailReaders, now })
 `readMail` never throws because of what a mail contains. It says "ignored" (not opened), "unreadable" (someone should look) or "read".
 
 To see what the readers make of the samples in `private/mail/`: `node scripts/read-samples.mjs` in this folder.
+
+## Pages
+
+```ts
+const outcome = await scanPage(adapter, { now, validators, lastProductIds })
+const { health, waitMs } = nextAttempt(outcome, { intervalMs, failuresInARow })
+```
+
+| Step             | File                    | What it does                                                                                        |
+| ---------------- | ----------------------- | --------------------------------------------------------------------------------------------------- |
+| Reading one page | `safe-fetch.ts`         | Approved https addresses on the public internet only, with limits on size, type, time and redirects |
+| Understanding it | `sources/<retailer>`    | One adapter for each shop, from HTML to products. It reads text and never makes a request           |
+| Trusting it      | `pages/scan-page.ts`    | Follows the pages of a listing, and sets aside what is not the listing we know                      |
+| Asking again     | `pages/next-attempt.ts` | Waits longer after each failure, and stops where a person has to look                               |
+| Which are in use | `pages/adapters.ts`     | None. A website joins after its record in `docs/sources/` is approved (SRC-1)                       |
+
+Only `read` carries products. `unchanged`, `failed`, `quarantined` and `not-approved` change nothing that is known. A new adapter must pass the
+contract tests in `pages/scan-page.test.ts`.

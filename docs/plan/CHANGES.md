@@ -184,6 +184,12 @@ baseline. What a source sees and may not tell is left for the source that may: a
 not overwrite confirmed stock. *Why:* the plan says what to do with a partial scan and a second source, and not what happens in
 between. Each of these would have given false alerts or hidden real ones.
 
+**33. When a page is believed (section 7).** *Change:* if any page of a listing fails, the whole scan fails. A scan is set aside when more than
+half of the products of the last accepted one are missing, if that had at least four. "Has it changed?" is asked only about listings of one
+page. Three scans in a row that are set aside pause the source, and so does a 403 at once. Compressed answers are refused.
+*Why:* the plan asks for a check on sudden drops without a number. The same rule also catches a shop that gives all its products new ids,
+which would otherwise look like a whole new catalog. The first page of a long listing can be unchanged while the second is not.
+
 ## Considered and kept
 
 - **Two frontends (SPA, then Next).** Extra work, but separate capstones require it. The SPA freezes once tagged.
